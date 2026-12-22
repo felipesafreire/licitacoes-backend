@@ -16,7 +16,11 @@ final class RecalcularScores implements ShouldBeUniqueUntilProcessing, ShouldQue
 
     public int $uniqueFor = 600;
 
-    public function __construct(private readonly int $aPartirDe = 0) {}
+    public function __construct(private readonly int $aPartirDe = 0)
+    {
+        // Só usa o banco e alguém espera o resultado na tela: não pode ficar atrás dos downloads do PNCP.
+        $this->onQueue('alertas');
+    }
 
     public function uniqueId(): string
     {
