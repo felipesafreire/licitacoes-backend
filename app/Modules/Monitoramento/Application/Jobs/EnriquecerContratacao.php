@@ -9,6 +9,7 @@ use App\Modules\Contratacoes\Models\Item;
 use App\Modules\Monitoramento\Domain\ChaveCompra;
 use App\Modules\Monitoramento\Domain\FontePncp;
 use App\Modules\Monitoramento\Domain\PncpIndisponivel;
+use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\DB;
@@ -18,11 +19,15 @@ final class EnriquecerContratacao implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 12;
-
     public int $timeout = 110;
 
     public function __construct(public readonly int $contratacaoId) {}
+
+    /** Prazo em vez de contagem: esperar a pausa do PNCP não pode esgotar as tentativas da fila inteira. */
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addDay();
+    }
 
     public function handle(FontePncp $pncp): void
     {
@@ -33,10 +38,10 @@ final class EnriquecerContratacao implements ShouldQueue
             $itens = $pncp->itens($chave);
             $arquivos = $pncp->arquivos($chave);
         } catch (PncpIndisponivel $e) {
-            if (! $this->job || $this->attempts() >= $this->tries) {
+            if (! $this->job) {
                 throw $e;
             }
-            $this->release(max($e->esperarSegundos, min(600, 5 * 2 ** $this->attempts())) + random_int(0, 5));
+            $this->release($e->espera($this->attempts()));
 
             return;
         }

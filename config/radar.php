@@ -5,7 +5,7 @@ return [
     'pncp' => [
         'consulta_url' => env('PNCP_CONSULTA_URL', 'https://pncp.gov.br/api/consulta'),
         'api_url' => env('PNCP_API_URL', 'https://pncp.gov.br/api/pncp'),
-        'por_segundo' => (int) env('PNCP_REQUISICOES_POR_SEGUNDO', 1),
+        'intervalo_segundos' => (int) env('PNCP_INTERVALO_SEGUNDOS', 2),
         'timeout' => (int) env('PNCP_TIMEOUT', 45),
         'pausa_429' => 60,
         // Tabela de domínio do PNCP, sem leilões (1 e 13).

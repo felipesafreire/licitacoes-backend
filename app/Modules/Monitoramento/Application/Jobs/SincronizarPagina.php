@@ -11,6 +11,7 @@ use App\Modules\Monitoramento\Domain\FontePncp;
 use App\Modules\Monitoramento\Domain\PncpIndisponivel;
 use App\Modules\Monitoramento\Domain\TipoSincronizacao;
 use App\Modules\Monitoramento\Models\SyncLog;
+use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Throwable;
@@ -20,11 +21,15 @@ final class SincronizarPagina implements ShouldQueue
 {
     use Queueable;
 
-    public int $tries = 12;
-
     public int $timeout = 110;
 
     public function __construct(public readonly int $syncLogId, public readonly int $pagina) {}
+
+    /** Prazo em vez de contagem: esperar a pausa do PNCP não pode esgotar as tentativas da fila inteira. */
+    public function retryUntil(): DateTimeInterface
+    {
+        return now()->addDay();
+    }
 
     public function handle(FontePncp $pncp, GravarContratacao $gravarContratacao, GravarContrato $gravarContrato): void
     {
@@ -37,11 +42,11 @@ final class SincronizarPagina implements ShouldQueue
         try {
             $resposta = $pncp->consultar(new Consulta($log->tipo, $log->data_ref, $log->modalidade_id ?: null, $this->pagina));
         } catch (PncpIndisponivel $e) {
-            if (! $this->job || $this->attempts() >= $this->tries) {
+            if (! $this->job) {
                 throw $e;
             }
             $log->update(['erro' => $e->getMessage()]);
-            $this->release($this->espera($e));
+            $this->release($e->espera($this->attempts()));
 
             return;
         }
@@ -85,12 +90,5 @@ final class SincronizarPagina implements ShouldQueue
             'erro' => mb_substr((string) $e?->getMessage(), 0, 1000),
             'terminado_em' => now(),
         ]);
-    }
-
-    private function espera(PncpIndisponivel $e): int
-    {
-        $exponencial = min(600, 5 * 2 ** $this->attempts());
-
-        return max($e->esperarSegundos, $exponencial) + random_int(0, 5);
     }
 }

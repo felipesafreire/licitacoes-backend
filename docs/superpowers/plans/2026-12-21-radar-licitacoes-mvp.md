@@ -17,7 +17,7 @@
 - Porte da empresa nunca filtra por padrão nem altera o score.
 - Exigências: `sim`, `nao`, `nao_identificado`.
 - Categorias: `desenvolvimento_sob_medida`, `site_portal_hospedagem`, `saas_aluguel`, `revenda_licenca`, `outros`.
-- PNCP: 1 req/s global, página 50 (contratos 500), 204 é vazio, 429 sem `Retry-After`.
+- PNCP: 1 requisição a cada 2 s, global (medido), página 50 (contratos 500), 204 é vazio, 429 sem `Retry-After`.
 - Testes nunca chamam PNCP, Anthropic ou Telegram reais. Produção nunca usa dados simulados.
 - Modelo padrão `claude-haiku-5-5`. Sem chave, a classificação fica `pendente` e o painel informa.
 - Nenhum deploy: `DEPLOY_ENABLED` ausente desliga a etapa.

@@ -168,3 +168,16 @@ it('a carga inicial cobre de 1º de dezembro até hoje', function () {
     expect(SyncLog::distinct()->count('data_ref'))->toBe(21)
         ->and(SyncLog::min('data_ref'))->toStartWith('2026-12-01');
 });
+
+it('esperar a pausa do PNCP devolve o job à fila sem contar como falha', function () {
+    Http::fake(['*' => Http::response('', 429)]);
+    $log = novoSync();
+    $job = (new SincronizarPagina($log->id, 1))->withFakeQueueInteractions();
+
+    app()->call([$job, 'handle']);
+
+    $job->assertReleased();
+    $job->assertNotFailed();
+    expect($job->retryUntil() > now()->addHours(23))->toBeTrue()
+        ->and($log->refresh())->status->toBe(SyncLog::EXECUTANDO)->proxima_pagina->toBe(1);
+});

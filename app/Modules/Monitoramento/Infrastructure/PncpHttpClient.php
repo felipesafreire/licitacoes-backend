@@ -128,7 +128,7 @@ final class PncpHttpClient implements FontePncp
             return;
         }
         try {
-            Redis::throttle('pncp')->allow(config('radar.pncp.por_segundo'))->every(1)->block(20)->then(fn () => null);
+            Redis::throttle('pncp')->allow(1)->every(config('radar.pncp.intervalo_segundos'))->block(20)->then(fn () => null);
         } catch (LimiterTimeoutException) {
             throw new PncpIndisponivel('Fila de requisições ao PNCP cheia.', 10);
         }
