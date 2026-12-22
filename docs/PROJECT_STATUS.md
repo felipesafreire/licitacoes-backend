@@ -48,6 +48,7 @@ Atualizado em 21/12/2026.
 - Empresa criada depois da carga ficava sem notas.
 - O resumo por e-mail incluía licitações que a triagem já tinha reprovado e mostrava valores no formato americano.
 - Regras apagadas pela tela voltariam a cada publicação.
+- O JIT da PCRE2 10.47 errava uma regra de leitura no CI; ele foi desligado na imagem e no CI.
 
 ## Próximos passos
 

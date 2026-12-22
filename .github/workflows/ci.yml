@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
-        with: { php-version: "${{ env.PHP }}", extensions: "${{ env.EXT }}", coverage: none }
+        with: { php-version: "${{ env.PHP }}", extensions: "${{ env.EXT }}", coverage: none, ini-values: pcre.jit=0 }
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: cp .env.example .env && php artisan key:generate
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-por catdoc
