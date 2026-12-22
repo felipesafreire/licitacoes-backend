@@ -5,6 +5,7 @@ namespace App\Modules\Classificacoes\Application\Jobs;
 use App\Modules\Classificacoes\Application\Triagem;
 use App\Modules\Contratacoes\Models\Contratacao;
 use App\Modules\Monitoramento\Application\Jobs\EnriquecerContratacao;
+use App\Modules\PerfisDeBusca\Application\RecalcularScores;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -40,6 +41,8 @@ final class RefazerTriagem implements ShouldBeUniqueUntilProcessing, ShouldQueue
         }
         if ($lote->count() === self::LOTE) {
             self::dispatch($lote->last()->id);
+        } else {
+            RecalcularScores::dispatch();
         }
     }
 }

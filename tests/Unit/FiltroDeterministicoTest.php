@@ -54,3 +54,15 @@ it('explica os termos que pesaram', function () {
 it('não falha com texto vazio', function () {
     expect(filtro()->avaliar(''))->candidata->toBeFalse()->categoria->toBe(Categoria::Outros);
 });
+
+it('acerta em objetos reais de dezembro de 2026, rotulados à mão', function () {
+    $filtro = new FiltroDeterministico(require __DIR__.'/../../database/data/regras_classificacao.php');
+    $casos = collect(json_decode(file_get_contents(__DIR__.'/../Fixtures/triagem.json'), true));
+    [$relevantes, $ruido] = $casos->partition('relevante');
+    $perdidos = $relevantes->reject(fn ($c) => $filtro->avaliar($c['objeto'])->candidata)->pluck('objeto');
+    $indevidos = $ruido->filter(fn ($c) => $filtro->avaliar($c['objeto'])->candidata)->pluck('objeto');
+
+    // Perder uma oportunidade custa mais que analisar uma a mais; por isso os limites são diferentes.
+    expect($perdidos->count() / $relevantes->count())->toBeLessThanOrEqual(0.05, $perdidos->implode("\n"))
+        ->and($indevidos->count() / $ruido->count())->toBeLessThanOrEqual(0.2, $indevidos->implode("\n"));
+});

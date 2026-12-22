@@ -5,6 +5,7 @@ namespace App\Modules\Empresas\Console;
 use App\Modules\Alertas\Models\ConfiguracaoNotificacao;
 use App\Modules\Empresas\Models\Empresa;
 use App\Modules\Empresas\Models\User;
+use App\Modules\PerfisDeBusca\Application\RecalcularScores;
 use App\Modules\PerfisDeBusca\Models\PerfilBusca;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +39,7 @@ final class CriarAdmin extends Command
                 'admin' => true,
             ])->save();
         });
+        RecalcularScores::dispatch();
         $this->info('Administrador criado.');
 
         return self::SUCCESS;

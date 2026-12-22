@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Empresas\Models\User;
+use App\Modules\PerfisDeBusca\Application\RecalcularScores;
+use Illuminate\Support\Facades\Queue;
 
 beforeEach(function () {
     $this->withHeader('Origin', 'http://localhost:8080');
@@ -39,11 +41,13 @@ it('encerra a sessão', function () {
     $this->assertGuest('web');
 });
 
-it('cria o administrador pelo comando', function () {
+it('cria o administrador pelo comando e calcula as notas da empresa nova', function () {
+    Queue::fake();
     $this->artisan('radar:criar-admin', ['email' => 'chefe@empresa.test'])
         ->expectsQuestion('Senha (mínimo 12 caracteres)', 'uma-senha-bem-longa')
         ->assertSuccessful();
 
     $admin = User::where('email', 'chefe@empresa.test')->firstOrFail();
     expect($admin->admin)->toBeTrue()->and($admin->empresa)->not->toBeNull();
+    Queue::assertPushed(RecalcularScores::class);
 });
