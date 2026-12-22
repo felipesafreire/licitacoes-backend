@@ -3918,6 +3918,212 @@
                 }
             }
         },
+        "/empresa/dados": {
+            "get": {
+                "operationId": "dadosProposta.show",
+                "tags": [
+                    "DadosProposta"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "preenchido": {
+                                                    "type": "boolean"
+                                                },
+                                                "dados": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "preenchido",
+                                                "dados"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "dadosProposta.update",
+                "tags": [
+                    "DadosProposta"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "razao_social": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "cnpj": {
+                                        "type": "string"
+                                    },
+                                    "porte": {
+                                        "type": "string",
+                                        "enum": [
+                                            "me",
+                                            "epp",
+                                            "demais"
+                                        ]
+                                    },
+                                    "endereco": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "cidade": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "uf": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{2}$"
+                                    },
+                                    "cep": {
+                                        "type": "string",
+                                        "pattern": "^\\d{5}-?\\d{3}$"
+                                    },
+                                    "telefone": {
+                                        "type": "string",
+                                        "maxLength": 30
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 255
+                                    },
+                                    "representante_nome": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "representante_cpf": {
+                                        "type": "string"
+                                    },
+                                    "representante_cargo": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "banco": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "agencia": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 20
+                                    },
+                                    "conta": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 30
+                                    }
+                                },
+                                "required": [
+                                    "razao_social",
+                                    "cnpj",
+                                    "porte",
+                                    "endereco",
+                                    "cidade",
+                                    "uf",
+                                    "cep",
+                                    "telefone",
+                                    "email",
+                                    "representante_nome",
+                                    "representante_cpf",
+                                    "representante_cargo"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "preenchido": {
+                                                    "type": "boolean"
+                                                },
+                                                "dados": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "additionalProperties": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "preenchido",
+                                                "dados"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/dashboard": {
             "get": {
                 "operationId": "monitoramento.dashboard",
@@ -5691,6 +5897,386 @@
                 }
             }
         },
+        "/contratacoes/{contratacao}/participacao/proposta": {
+            "get": {
+                "operationId": "proposta.show",
+                "tags": [
+                    "Proposta"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "itens": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "total": {
+                                                    "type": "string"
+                                                },
+                                                "validade_dias": {},
+                                                "prazo_execucao": {},
+                                                "observacao": {},
+                                                "declaracoes": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "opcoes": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "empresa_preenchida": {
+                                                    "type": "boolean"
+                                                },
+                                                "documentos": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "documentos_faltam": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "itens",
+                                                "total",
+                                                "validade_dias",
+                                                "prazo_execucao",
+                                                "observacao",
+                                                "declaracoes",
+                                                "opcoes",
+                                                "empresa_preenchida",
+                                                "documentos",
+                                                "documentos_faltam"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "proposta.update",
+                "tags": [
+                    "Proposta"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "precos": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "numero": {
+                                                    "type": "integer"
+                                                },
+                                                "preco": {
+                                                    "type": "number",
+                                                    "maximum": 999999999999
+                                                }
+                                            },
+                                            "required": [
+                                                "numero",
+                                                "preco"
+                                            ]
+                                        },
+                                        "maxItems": 5000,
+                                        "uniqueItems": true
+                                    },
+                                    "validade_dias": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 365
+                                    },
+                                    "prazo_execucao": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "observacao": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 2000
+                                    },
+                                    "declaracoes": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/Declaracao"
+                                        },
+                                        "uniqueItems": true
+                                    }
+                                },
+                                "required": [
+                                    "precos",
+                                    "validade_dias",
+                                    "declaracoes"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "itens": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "total": {
+                                                    "type": "string"
+                                                },
+                                                "validade_dias": {},
+                                                "prazo_execucao": {},
+                                                "observacao": {},
+                                                "declaracoes": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "opcoes": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "empresa_preenchida": {
+                                                    "type": "boolean"
+                                                },
+                                                "documentos": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "documentos_faltam": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "itens",
+                                                "total",
+                                                "validade_dias",
+                                                "prazo_execucao",
+                                                "observacao",
+                                                "declaracoes",
+                                                "opcoes",
+                                                "empresa_preenchida",
+                                                "documentos",
+                                                "documentos_faltam"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/participacao/proposta/pdf": {
+            "get": {
+                "operationId": "proposta.pdf",
+                "tags": [
+                    "Proposta"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            },
+                            "X-Content-Type-Options": {
+                                "schema": {
+                                    "type": "string",
+                                    "const": "nosniff"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/participacao/proposta/pacote": {
+            "get": {
+                "operationId": "proposta.baixar",
+                "tags": [
+                    "Proposta"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/zip": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Content-Disposition": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string"
+                                },
+                                "example": "attachment; filename=.zip"
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/configuracoes/regras": {
             "get": {
                 "operationId": "regras.index",
@@ -6617,6 +7203,21 @@
                     "favorito"
                 ],
                 "title": "ContratacaoResource"
+            },
+            "Declaracao": {
+                "type": "string",
+                "description": "Declara\u00e7\u00f5es mais pedidas em licita\u00e7\u00f5es da Lei 14.133/2021. Quem assina escolhe: declarar algo falso \u00e9 crime.\n",
+                "enum": [
+                    "habilitacao",
+                    "custos_trabalhistas",
+                    "reserva_cargos",
+                    "menor",
+                    "sem_impedimento",
+                    "proposta_independente",
+                    "trabalho_degradante",
+                    "me_epp"
+                ],
+                "title": "Declaracao"
             },
             "Etapa": {
                 "type": "string",

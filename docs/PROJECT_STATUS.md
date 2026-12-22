@@ -13,6 +13,7 @@ Atualizado em 22/12/2026.
 - Várias pessoas por empresa e várias empresas por instalação.
 - Cadastro público com confirmação por e-mail, período de teste, planos, assinatura pelo Asaas e bloqueio por prazo. Desligado até o operador abrir.
 - Recuperação de senha, arquivos de documentos e atestados, planilhas de licitações e contratos.
+- Preparar proposta: dados da empresa, preço por item, declarações e pacote ZIP com PDFs e documentos em dia. Passo a passo de cadastro em nove portais.
 - API REST com documentação OpenAPI. Interface para tudo isso, em computador, celular e tema escuro.
 - Integração contínua nos dois repositórios, imagens no GHCR, script de publicação com backup e volta automática.
 
@@ -20,10 +21,10 @@ Atualizado em 22/12/2026.
 
 | Verificação | Resultado |
 |---|---|
-| Testes do backend (Pest) | 307 passando |
+| Testes do backend (Pest) | 321 passando |
 | Análise estática (PHPStan nível 6) | Sem erros |
-| Testes da interface (Vitest) | 42 passando |
-| Ponta a ponta com API de teste, computador e celular | 28 passando |
+| Testes da interface (Vitest) | 62 passando |
+| Ponta a ponta com API de teste, computador e celular | 30 passando |
 | Ponta a ponta contra o ambiente completo local | 11 no computador e 11 no celular passando; as 3 jornadas de cliente novo são puladas ali e foram feitas à mão no navegador |
 | Cliente novo no ambiente completo local | Cadastro, e-mail de confirmação, entrada, envio de arquivo, prazo vencido e troca de senha funcionando |
 | Dados reais do PNCP | Licitações e contratos de dezembro gravados; 462 editais abertos lidos, 8 deles sem texto legível |
@@ -48,6 +49,10 @@ Atualizado em 22/12/2026.
 
 - Trocar de plano não calcula valor proporcional. Não há emissão de nota fiscal nem exclusão automática de dados de quem saiu.
 - A planilha traz até 5.000 linhas do filtro atual.
+
+- **O radar não envia propostas.** O envio é feito por uma pessoa, no portal. Se o edital traz modelo próprio, ele vale no lugar do PDF do radar.
+- Os textos das declarações seguem a Lei 14.133/2021 e a LC 123/2006, mas não foram revisados por advogado.
+- Parte do passo a passo dos portais vem de sites especializados, não do próprio portal; a tela mostra a fonte e a data.
 
 ## Problemas encontrados e resolvidos
 

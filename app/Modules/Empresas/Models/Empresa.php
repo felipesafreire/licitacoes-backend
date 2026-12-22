@@ -11,7 +11,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
-/** @property ?Carbon $acesso_ate Último dia de acesso; null é sem prazo. */
+/**
+ * @property ?Carbon $acesso_ate Último dia de acesso; null é sem prazo.
+ * @property ?array<string, string|null> $dados_proposta CNPJ, endereço, representante e banco impressos na proposta.
+ */
 class Empresa extends Model
 {
     /** @use HasFactory<EmpresaFactory> */
@@ -21,8 +24,11 @@ class Empresa extends Model
 
     protected function casts(): array
     {
-        return ['ativa' => 'boolean', 'acesso_ate' => 'date'];
+        return ['ativa' => 'boolean', 'acesso_ate' => 'date', 'dados_proposta' => 'encrypted:array'];
     }
+
+    /** Tem CPF e conta: só sai pela rota própria. */
+    protected $hidden = ['dados_proposta'];
 
     public function acessoEmDia(): bool
     {

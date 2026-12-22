@@ -15,6 +15,7 @@ use App\Modules\Empresas\Http\AnexoController;
 use App\Modules\Empresas\Http\AtestadoController;
 use App\Modules\Empresas\Http\AutenticacaoController;
 use App\Modules\Empresas\Http\CadastroController;
+use App\Modules\Empresas\Http\DadosPropostaController;
 use App\Modules\Empresas\Http\EmpresaController;
 use App\Modules\Empresas\Http\SenhaController;
 use App\Modules\Empresas\Http\UsuarioAtivo;
@@ -24,6 +25,7 @@ use App\Modules\Monitoramento\Http\SaudeController;
 use App\Modules\Monitoramento\Http\SincronizacaoController;
 use App\Modules\Participacoes\Http\DocumentoController;
 use App\Modules\Participacoes\Http\ParticipacaoController;
+use App\Modules\Participacoes\Http\PropostaController;
 use App\Modules\PerfisDeBusca\Http\PerfilController;
 use Illuminate\Support\Facades\Route;
 
@@ -66,6 +68,12 @@ Route::middleware(['auth:sanctum', UsuarioAtivo::class, AcessoEmDia::class])->gr
         Route::put('participacao', [ParticipacaoController::class, 'salvar']);
         Route::delete('participacao', [ParticipacaoController::class, 'remover']);
         Route::post('participacao/itens', [ParticipacaoController::class, 'criarItem']);
+        Route::get('participacao/proposta', [PropostaController::class, 'show']);
+        Route::put('participacao/proposta', [PropostaController::class, 'update']);
+        Route::middleware('throttle:20,1')->group(function () {
+            Route::get('participacao/proposta/pdf', [PropostaController::class, 'pdf']);
+            Route::get('participacao/proposta/pacote', [PropostaController::class, 'baixar']);
+        });
         Route::put('interesse', [AcompanhamentoController::class, 'interesse']);
         Route::put('favorito', [AcompanhamentoController::class, 'favorito']);
         Route::get('anotacoes', [AcompanhamentoController::class, 'anotacoes']);
@@ -76,6 +84,7 @@ Route::middleware(['auth:sanctum', UsuarioAtivo::class, AcessoEmDia::class])->gr
     Route::get('participacoes', [ParticipacaoController::class, 'index']);
     Route::put('checklist/{item}', [ParticipacaoController::class, 'atualizarItem']);
     Route::delete('checklist/{item}', [ParticipacaoController::class, 'removerItem']);
+    Route::get('empresa/dados', [DadosPropostaController::class, 'show']);
     Route::get('documentos', [DocumentoController::class, 'index']);
     Route::get('{tipo}/{id}/arquivo', [AnexoController::class, 'baixar'])->whereIn('tipo', ['documentos', 'atestados'])->whereNumber('id')->middleware('throttle:30,1');
 
@@ -90,6 +99,7 @@ Route::middleware(['auth:sanctum', UsuarioAtivo::class, AcessoEmDia::class])->gr
 
     Route::middleware('can:administrar')->group(function () {
         Route::put('perfil-busca', [PerfilController::class, 'update']);
+        Route::put('empresa/dados', [DadosPropostaController::class, 'update']);
         Route::apiResource('atestados', AtestadoController::class)->only(['store', 'update', 'destroy']);
         Route::apiResource('documentos', DocumentoController::class)->only(['store', 'update', 'destroy']);
         Route::post('{tipo}/{id}/arquivo', [AnexoController::class, 'guardar'])->whereIn('tipo', ['documentos', 'atestados'])->whereNumber('id')->middleware('throttle:20,1');

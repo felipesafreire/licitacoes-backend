@@ -19,12 +19,16 @@
 | 15. Recuperação de senha por e-mail | Pronto |
 | 16. Arquivos de documentos e atestados, com cópia de segurança | Pronto |
 | 17. Planilhas de licitações e contratos | Pronto |
+| 18. Preparar proposta: preços, declarações, PDF e pacote | Pronto |
+| 19. Passo a passo de cadastro nos portais | Pronto |
 
 ## Próximos, em ordem sugerida
 
 1. Cadastrar a chave da Anthropic, classificar cerca de 50 licitações e conferir as respostas à mão.
 2. Escolher o servidor e o domínio e autorizar o primeiro deploy.
 3. Conferir à mão as exigências de uns 50 editais e ajustar as regras com as frases que errarem.
+
+4. Rever a cada seis meses o passo a passo dos portais (`lib/portais.ts`, na interface): eles mudam sem aviso.
 
 ## Depende de decisão do responsável
 

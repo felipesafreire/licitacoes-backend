@@ -21,3 +21,5 @@
 | 17 | Cadastro público e cobrança desligados de fábrica | Preço, termos e abertura ao público são decisões do responsável | O operador liga tudo em Ajustes, sem publicar versão nova |
 | 18 | Pagamento libera um mês e 5 dias | Boleto leva dias para compensar; sem folga o cliente em dia perderia o acesso | Quem para de pagar usa até 5 dias a mais |
 | 19 | Troca de plano encerra a assinatura e cria outra, sem valor proporcional | A documentação do Asaas não confirma a mudança de valor em assinatura existente | O preço novo começa na cobrança seguinte |
+| 20 | O radar prepara a proposta, mas não a envia | A proposta obriga a empresa, cada portal exige login próprio e guardar essas senhas seria um risco | A pessoa digita os preços e anexa os arquivos no portal |
+| 21 | PDF gerado na API com dompdf | Os dados e os documentos já estão no servidor, e não exige navegador na imagem | Uma dependência nova; o layout aceita só CSS simples |

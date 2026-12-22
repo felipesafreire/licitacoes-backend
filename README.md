@@ -1,6 +1,6 @@
 # Radar de Licitações: API
 
-Monitora o Portal Nacional de Contratações Públicas (PNCP), separa licitações de desenvolvimento de software, dá uma nota de 0 a 100 conforme o perfil da empresa e avisa por e-mail. Lê os editais, aponta exigências com página e trecho e acompanha a proposta com um checklist de documentos. Pode atender várias empresas, com cadastro público, período de teste e assinatura mensal.
+Monitora o Portal Nacional de Contratações Públicas (PNCP), separa licitações de desenvolvimento de software, dá uma nota de 0 a 100 conforme o perfil da empresa e avisa por e-mail. Lê os editais, aponta exigências com página e trecho e monta a proposta em PDF, com declarações e documentos em um pacote, e a acompanha com um checklist. Pode atender várias empresas, com cadastro público, período de teste e assinatura mensal.
 
 Laravel 13, PHP 8.4, PostgreSQL 17 e Redis 7. A interface fica no repositório `licitacoes-frontend`.
 
