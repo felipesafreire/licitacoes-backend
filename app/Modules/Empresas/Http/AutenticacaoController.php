@@ -2,6 +2,7 @@
 
 namespace App\Modules\Empresas\Http;
 
+use App\Modules\Empresas\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
@@ -11,7 +12,7 @@ final class AutenticacaoController
 {
     public function login(LoginRequest $request): UsuarioResource
     {
-        if (! Auth::guard('web')->attempt($request->validated())) {
+        if (! Auth::guard('web')->attemptWhen($request->validated(), fn (User $u) => $u->ativo && $u->empresa->ativa)) {
             throw ValidationException::withMessages(['email' => 'E-mail ou senha inválidos.']);
         }
         $request->session()->regenerate();

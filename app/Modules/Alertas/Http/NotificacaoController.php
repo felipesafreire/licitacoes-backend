@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 final class NotificacaoController
 {
-    private const array CAMPOS = ['email_ativo', 'emails', 'telegram_ativo', 'telegram_chat_id', 'alerta_imediato', 'resumo_diario'];
+    private const array CAMPOS = ['email_ativo', 'emails', 'alerta_imediato', 'resumo_diario', 'lembretes'];
 
     public function show(Request $request): JsonResponse
     {
@@ -24,10 +24,9 @@ final class NotificacaoController
             'email_ativo' => ['required', 'boolean'],
             'emails' => ['present', 'array', 'max:10', 'required_if_accepted:email_ativo'],
             'emails.*' => ['email', 'distinct', 'max:255'],
-            'telegram_ativo' => ['required', 'boolean'],
-            'telegram_chat_id' => ['nullable', 'required_if_accepted:telegram_ativo', 'string', 'regex:/^(-?\d{1,20}|@\w{5,32})$/'],
             'alerta_imediato' => ['required', 'boolean'],
             'resumo_diario' => ['required', 'boolean'],
+            'lembretes' => ['required', 'boolean'],
         ]);
         $config = ConfiguracaoNotificacao::daEmpresa($request->user()->empresa_id);
         $config->update($dados);
@@ -53,6 +52,6 @@ final class NotificacaoController
 
     private function responder(ConfiguracaoNotificacao $c): JsonResponse
     {
-        return response()->json(['data' => $c->only(self::CAMPOS) + ['telegram_configurado' => filled(config('radar.telegram.token'))]]);
+        return response()->json(['data' => $c->only(self::CAMPOS)]);
     }
 }

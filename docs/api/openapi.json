@@ -728,6 +728,9 @@
                             }
                         }
                     },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
                     }
@@ -1461,6 +1464,9 @@
                                                     "items": {
                                                         "type": "object",
                                                         "properties": {
+                                                            "id": {
+                                                                "type": "integer"
+                                                            },
                                                             "titulo": {
                                                                 "type": "string"
                                                             },
@@ -1475,14 +1481,63 @@
                                                                     "string",
                                                                     "null"
                                                                 ]
+                                                            },
+                                                            "leitura": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "leitura_erro": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "copia": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "documentos": {
+                                                                "type": "string"
                                                             }
                                                         },
                                                         "required": [
+                                                            "id",
                                                             "titulo",
                                                             "tipo",
-                                                            "url"
+                                                            "url",
+                                                            "leitura",
+                                                            "leitura_erro",
+                                                            "copia",
+                                                            "documentos"
                                                         ]
                                                     }
+                                                },
+                                                "portal_origem": {},
+                                                "leitura": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "status": {
+                                                            "type": "string"
+                                                        },
+                                                        "lida_em": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "status",
+                                                        "lida_em"
+                                                    ]
+                                                },
+                                                "exigencias_detalhadas": {
+                                                    "type": "array",
+                                                    "items": {}
                                                 },
                                                 "classificacao": {
                                                     "type": [
@@ -1564,7 +1619,9 @@
                                                                 "string",
                                                                 "null"
                                                             ]
-                                                        }
+                                                        },
+                                                        "resumo_edital": {},
+                                                        "requisitos_eliminatorios": {}
                                                     },
                                                     "required": [
                                                         "resumo",
@@ -1582,7 +1639,9 @@
                                                         "modelo",
                                                         "versao_prompt",
                                                         "evidencias",
-                                                        "classificada_em"
+                                                        "classificada_em",
+                                                        "resumo_edital",
+                                                        "requisitos_eliminatorios"
                                                     ]
                                                 }
                                             },
@@ -1620,6 +1679,9 @@
                                                 "triagem",
                                                 "itens",
                                                 "arquivos",
+                                                "portal_origem",
+                                                "leitura",
+                                                "exigencias_detalhadas",
                                                 "classificacao"
                                             ]
                                         }
@@ -2156,10 +2218,16 @@
                                                             ]
                                                         },
                                                         "gasto_hoje_usd": {
-                                                            "type": "number"
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
                                                         },
                                                         "gasto_mes_usd": {
-                                                            "type": "number"
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ]
                                                         }
                                                     },
                                                     "required": [
@@ -2172,6 +2240,9 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "worker": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "leitor": {
                                                             "type": "boolean"
                                                         },
                                                         "agendador": {
@@ -2187,6 +2258,7 @@
                                                     },
                                                     "required": [
                                                         "worker",
+                                                        "leitor",
                                                         "agendador",
                                                         "filas",
                                                         "sincronizacoes_com_falha"
@@ -2222,6 +2294,641 @@
                 }
             }
         },
+        "/documentos": {
+            "get": {
+                "operationId": "documento.index",
+                "tags": [
+                    "Documento"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "tipos": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "tipos"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "documentos.store",
+                "tags": [
+                    "Documento"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "tipo": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "contrato_social",
+                                                        "cnpj",
+                                                        "sicaf",
+                                                        "cnd_federal",
+                                                        "cnd_estadual",
+                                                        "cnd_municipal",
+                                                        "fgts",
+                                                        "cndt",
+                                                        "falencia",
+                                                        "balanco",
+                                                        "atestado",
+                                                        "registro_conselho",
+                                                        "declaracao_menor",
+                                                        "outro"
+                                                    ]
+                                                },
+                                                "nome": {
+                                                    "type": "string"
+                                                },
+                                                "descricao": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "validade": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "situacao": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "valido",
+                                                        "vencido",
+                                                        "vence_antes"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "tipo",
+                                                "nome",
+                                                "descricao",
+                                                "validade",
+                                                "situacao"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/documentos/{documento}": {
+            "put": {
+                "operationId": "documentos.update",
+                "tags": [
+                    "Documento"
+                ],
+                "parameters": [
+                    {
+                        "name": "documento",
+                        "in": "path",
+                        "required": true,
+                        "description": "The documento ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "tipo": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "contrato_social",
+                                                        "cnpj",
+                                                        "sicaf",
+                                                        "cnd_federal",
+                                                        "cnd_estadual",
+                                                        "cnd_municipal",
+                                                        "fgts",
+                                                        "cndt",
+                                                        "falencia",
+                                                        "balanco",
+                                                        "atestado",
+                                                        "registro_conselho",
+                                                        "declaracao_menor",
+                                                        "outro"
+                                                    ]
+                                                },
+                                                "nome": {
+                                                    "type": "string"
+                                                },
+                                                "descricao": {
+                                                    "type": "string"
+                                                },
+                                                "validade": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "situacao": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "valido",
+                                                        "vencido",
+                                                        "vence_antes"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "tipo",
+                                                "nome",
+                                                "descricao",
+                                                "validade",
+                                                "situacao"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "documentos.destroy",
+                "tags": [
+                    "Documento"
+                ],
+                "parameters": [
+                    {
+                        "name": "documento",
+                        "in": "path",
+                        "required": true,
+                        "description": "The documento ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/ler-edital": {
+            "post": {
+                "operationId": "edital.ler",
+                "summary": "L\u00ea os arquivos que faltam e tenta de novo os que falharam",
+                "tags": [
+                    "Edital"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Leitura iniciada."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "Os arquivos desta licita\u00e7\u00e3o ainda n\u00e3o foram encontrados no PNCP."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/arquivos/{arquivo}/copia": {
+            "get": {
+                "operationId": "edital.baixar",
+                "tags": [
+                    "Edital"
+                ],
+                "parameters": [
+                    {
+                        "name": "arquivo",
+                        "in": "path",
+                        "required": true,
+                        "description": "The arquivo ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Transfer-Encoding": {
+                                "required": true,
+                                "schema": {
+                                    "type": "string",
+                                    "enum": [
+                                        "chunked"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/empresas": {
+            "get": {
+                "operationId": "empresas.index",
+                "tags": [
+                    "Empresa"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "empresas.store",
+                "tags": [
+                    "Empresa"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "admin_nome": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "admin_email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 255
+                                    },
+                                    "admin_senha": {
+                                        "type": "string",
+                                        "minLength": 12,
+                                        "maxLength": 200
+                                    }
+                                },
+                                "required": [
+                                    "nome",
+                                    "admin_nome",
+                                    "admin_email",
+                                    "admin_senha"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "nome": {
+                                                    "type": "string"
+                                                },
+                                                "ativa": {
+                                                    "type": "boolean"
+                                                },
+                                                "usuarios": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "nome",
+                                                "ativa",
+                                                "usuarios"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/empresas/{empresa}": {
+            "put": {
+                "operationId": "empresas.update",
+                "tags": [
+                    "Empresa"
+                ],
+                "parameters": [
+                    {
+                        "name": "empresa",
+                        "in": "path",
+                        "required": true,
+                        "description": "The empresa ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nome": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "ativa": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "nome",
+                                    "ativa"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "nome": {
+                                                    "type": "string"
+                                                },
+                                                "ativa": {
+                                                    "type": "boolean"
+                                                },
+                                                "usuarios": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "nome",
+                                                "ativa",
+                                                "usuarios"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/configuracoes/notificacoes": {
             "get": {
                 "operationId": "notificacao.show",
@@ -2237,8 +2944,34 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "email_ativo": {
+                                                    "type": "boolean"
+                                                },
+                                                "emails": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "alerta_imediato": {
+                                                    "type": "boolean"
+                                                },
+                                                "resumo_diario": {
+                                                    "type": "boolean"
+                                                },
+                                                "lembretes": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "email_ativo",
+                                                "emails",
+                                                "alerta_imediato",
+                                                "resumo_diario",
+                                                "lembretes"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -2278,29 +3011,22 @@
                                         "maxItems": 10,
                                         "uniqueItems": true
                                     },
-                                    "telegram_ativo": {
-                                        "type": "boolean"
-                                    },
-                                    "telegram_chat_id": {
-                                        "type": [
-                                            "string",
-                                            "null"
-                                        ],
-                                        "pattern": "^(-?\\d{1,20}|@\\w{5,32})$"
-                                    },
                                     "alerta_imediato": {
                                         "type": "boolean"
                                     },
                                     "resumo_diario": {
+                                        "type": "boolean"
+                                    },
+                                    "lembretes": {
                                         "type": "boolean"
                                     }
                                 },
                                 "required": [
                                     "email_ativo",
                                     "emails",
-                                    "telegram_ativo",
                                     "alerta_imediato",
-                                    "resumo_diario"
+                                    "resumo_diario",
+                                    "lembretes"
                                 ]
                             }
                         }
@@ -2315,8 +3041,34 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "type": "array",
-                                            "items": {}
+                                            "type": "object",
+                                            "properties": {
+                                                "email_ativo": {
+                                                    "type": "boolean"
+                                                },
+                                                "emails": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "alerta_imediato": {
+                                                    "type": "boolean"
+                                                },
+                                                "resumo_diario": {
+                                                    "type": "boolean"
+                                                },
+                                                "lembretes": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "email_ativo",
+                                                "emails",
+                                                "alerta_imediato",
+                                                "resumo_diario",
+                                                "lembretes"
+                                            ]
                                         }
                                     },
                                     "required": [
@@ -2384,6 +3136,424 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/participacao": {
+            "get": {
+                "operationId": "participacao.show",
+                "tags": [
+                    "Participacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {}
+                                        },
+                                        "equipe": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nome": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "nome"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "equipe"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "participacao.salvar",
+                "tags": [
+                    "Participacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "etapa": {
+                                        "$ref": "#/components/schemas/Etapa"
+                                    },
+                                    "valor_proposta": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 9999999999999
+                                    },
+                                    "responsavel_id": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "observacao": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 2000
+                                    }
+                                },
+                                "required": [
+                                    "etapa"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {}
+                                        },
+                                        "equipe": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nome": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "nome"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "equipe"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "participacao.remover",
+                "tags": [
+                    "Participacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/participacao/itens": {
+            "post": {
+                "operationId": "participacao.criarItem",
+                "tags": [
+                    "Participacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "descricao": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "prazo": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date"
+                                    }
+                                },
+                                "required": [
+                                    "descricao"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {}
+                                        },
+                                        "equipe": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "nome": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "nome"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "equipe"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/participacoes": {
+            "get": {
+                "operationId": "participacao.index",
+                "tags": [
+                    "Participacao"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "array",
+                                                "items": {}
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/checklist/{item}": {
+            "put": {
+                "operationId": "participacao.atualizarItem",
+                "tags": [
+                    "Participacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The item ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "concluido": {
+                                        "type": "boolean"
+                                    },
+                                    "prazo": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "participacao.removerItem",
+                "tags": [
+                    "Participacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "item",
+                        "in": "path",
+                        "required": true,
+                        "description": "The item ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -2666,7 +3836,7 @@
         },
         "/configuracoes/regras": {
             "get": {
-                "operationId": "regra.index",
+                "operationId": "regras.index",
                 "tags": [
                     "Regra"
                 ],
@@ -2691,6 +3861,9 @@
                                 }
                             }
                         }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
                     },
                     "401": {
                         "$ref": "#/components/responses/AuthenticationException"
@@ -3091,6 +4264,234 @@
                     }
                 }
             }
+        },
+        "/conta/senha": {
+            "put": {
+                "operationId": "usuario.trocarSenha",
+                "tags": [
+                    "Usuario"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "senha_atual": {
+                                        "type": "string",
+                                        "maxLength": 200
+                                    },
+                                    "senha": {
+                                        "type": "string",
+                                        "minLength": 12,
+                                        "maxLength": 200
+                                    }
+                                },
+                                "required": [
+                                    "senha_atual",
+                                    "senha"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/usuarios": {
+            "get": {
+                "operationId": "usuarios.index",
+                "tags": [
+                    "Usuario"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "usuarios.store",
+                "tags": [
+                    "Usuario"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "nome": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "admin": {
+                                                    "type": "boolean"
+                                                },
+                                                "ativo": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "nome",
+                                                "email",
+                                                "admin",
+                                                "ativo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/usuarios/{usuario}": {
+            "put": {
+                "operationId": "usuarios.update",
+                "tags": [
+                    "Usuario"
+                ],
+                "parameters": [
+                    {
+                        "name": "usuario",
+                        "in": "path",
+                        "required": true,
+                        "description": "The usuario ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "nome": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string"
+                                                },
+                                                "admin": {
+                                                    "type": "boolean"
+                                                },
+                                                "ativo": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "nome",
+                                                "email",
+                                                "admin",
+                                                "ativo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -3283,6 +4684,17 @@
                     "favorito"
                 ],
                 "title": "ContratacaoResource"
+            },
+            "Etapa": {
+                "type": "string",
+                "enum": [
+                    "preparando",
+                    "enviada",
+                    "ganha",
+                    "perdida",
+                    "desistencia"
+                ],
+                "title": "Etapa"
             },
             "Exigencia": {
                 "type": "string",
@@ -3555,6 +4967,9 @@
                     "admin": {
                         "type": "boolean"
                     },
+                    "operador": {
+                        "type": "boolean"
+                    },
                     "empresa": {
                         "type": "object",
                         "properties": {
@@ -3576,6 +4991,7 @@
                     "nome",
                     "email",
                     "admin",
+                    "operador",
                     "empresa"
                 ],
                 "title": "UsuarioResource"

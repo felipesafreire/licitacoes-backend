@@ -48,6 +48,25 @@ radar exec api php artisan radar:carga-inicial
 
 Backup do banco, download das imagens, migração, troca dos containers e checagem de saúde (API, banco e Redis). Se algo falhar, volta para a versão anterior. A volta troca o código, não o banco: uma migração precisa funcionar também com o código anterior. Para remover uma coluna, publique primeiro o código que não a usa.
 
+## Leitura dos editais
+
+O serviço `leitor` baixa e lê os arquivos em uma fila própria, para um PDF pesado não atrasar alertas. A imagem já traz `pdftotext`, `tesseract` (OCR em português) e `catdoc`.
+
+- As cópias ficam no volume `arquivos`. Cada arquivo tem no máximo 40 MB e cada licitação, 5 arquivos lidos. Reserve espaço e acompanhe com `docker system df -v`. Todo domingo são apagadas as cópias de licitações encerradas há mais de 180 dias, exceto as que têm participação.
+- O texto lido fica no banco e entra no backup. **As cópias dos arquivos não entram**; elas podem ser baixadas de novo do PNCP enquanto estiverem publicadas.
+- Baixar arquivos usa a mesma trava de uma chamada por vez ao PNCP. Durante a carga inicial a leitura anda devagar: cerca de 2 arquivos por minuto.
+- Depois de mudar as regras de leitura no código, rode `radar:ler-editais --limite=5000 --refazer`.
+
+## Empresas e acessos
+
+| Papel | Pode |
+|---|---|
+| Usuário | Consultar, marcar interesse, anotar, montar propostas |
+| Administrador | Também mudar o perfil, os alertas, os documentos e a equipe da empresa |
+| Operador | Também mexer no que vale para todos: IA, palavras-chave, coleta e empresas. Só o comando `radar:criar-admin` cria um |
+
+Desativar uma pessoa ou empresa encerra as sessões abertas na requisição seguinte.
+
 ## Voltar, salvar e restaurar
 
 ```bash
@@ -60,7 +79,7 @@ Backup diário no `crontab`: `0 2 * * * /opt/radar/release.sh backup`. Copie a p
 Restaurar **apaga os dados atuais** e coloca os do arquivo:
 
 ```bash
-radar stop api worker scheduler
+radar stop api worker leitor scheduler
 radar exec -T postgres pg_restore -U radar -d radar --clean --if-exists < backups/radar-<data>.dump
 radar up -d
 ```
@@ -68,5 +87,5 @@ radar up -d
 ## Acompanhar
 
 - `GET /api/v1/health` responde 200 com banco e Redis no ar, 503 se um deles cair.
-- O painel mostra processamento, agendador, fila, varreduras com falha e situação da IA.
+- O painel mostra processamento, leitura de editais, agendador, fila, varreduras com falha e situação da IA.
 - `radar logs -f worker` mostra cada tarefa.

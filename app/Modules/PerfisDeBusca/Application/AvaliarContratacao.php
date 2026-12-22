@@ -7,6 +7,7 @@ use App\Modules\Classificacoes\Domain\Categoria;
 use App\Modules\Classificacoes\Domain\Exigencia;
 use App\Modules\Contratacoes\Models\Contratacao;
 use App\Modules\Empresas\Models\Atestado;
+use App\Modules\Empresas\Models\Empresa;
 use App\Modules\PerfisDeBusca\Domain\CalculadoraDeScore;
 use App\Modules\PerfisDeBusca\Domain\DadosDoScore;
 use App\Modules\PerfisDeBusca\Models\Avaliacao;
@@ -30,7 +31,9 @@ final class AvaliarContratacao
 
     public function executar(Contratacao $contratacao, bool $alertar = true): void
     {
-        $this->perfis ??= PerfilBusca::all();
+        // Relê: o mesmo objeto pode ter acabado de ganhar classificação ou leitura.
+        $contratacao->load(['classificacao', 'leitura']);
+        $this->perfis ??= PerfilBusca::whereIn('empresa_id', Empresa::where('ativa', true)->select('id'))->get();
         foreach ($this->perfis as $perfil) {
             $avaliacao = $this->avaliar($perfil, $contratacao);
             if ($alertar) {
@@ -41,9 +44,8 @@ final class AvaliarContratacao
 
     private function avaliar(PerfilBusca $perfil, Contratacao $c): Avaliacao
     {
-        $ia = $c->classificacao()->first();
+        $ia = $c->classificacao;
         $categoria = Categoria::from($ia->categoria ?? $c->triagem_categoria ?? Categoria::Outros->value);
-        $exigencia = fn (string $campo) => Exigencia::from($ia->{$campo} ?? Exigencia::NaoIdentificado->value);
         $valor = $c->valor_estimado ?: null; // O PNCP usa 0 para orçamento sigiloso.
 
         $dados = new DadosDoScore(
@@ -55,10 +57,10 @@ final class AvaliarContratacao
             valorNaFaixa: $valor !== null && $valor >= ($perfil->valor_min ?? 0) && $valor <= ($perfil->valor_max ?? INF),
             horasAteEncerrar: $c->situacao_id !== Contratacao::DIVULGADA ? 0.0 : ($c->data_encerramento ? now()->diffInHours($c->data_encerramento) : null),
             complexidade: $ia?->complexidade_estimada,
-            provaConceito: $exigencia('exige_prova_conceito'),
-            registro: $exigencia('exige_registro_especifico'),
-            presencial: $exigencia('exige_visita_presencial'),
-            atestado: $exigencia('exige_atestado'),
+            provaConceito: $c->exigencia('exige_prova_conceito'),
+            registro: $c->exigencia('exige_registro_especifico'),
+            presencial: $c->exigencia('exige_visita_presencial'),
+            atestado: $c->exigencia('exige_atestado'),
             temAtestadoCompativel: in_array($categoria->value, $this->atestados($perfil), true),
         );
         $score = $this->calculadora->calcular($dados, $perfil->pesos);

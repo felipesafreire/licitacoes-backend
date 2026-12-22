@@ -10,6 +10,9 @@ use App\Modules\Classificacoes\Domain\ValidadorDaResposta;
 use App\Modules\Classificacoes\Models\Classificacao;
 use App\Modules\Classificacoes\Models\ConfiguracaoIa;
 use App\Modules\Contratacoes\Models\Contratacao;
+use App\Modules\Editais\Application\TextoDoEdital;
+use App\Modules\Editais\Domain\Documento;
+use App\Modules\Editais\Domain\Trechos;
 use App\Modules\PerfisDeBusca\Application\AvaliarContratacao;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -20,7 +23,7 @@ final class ClassificarContratacao implements ShouldBeUnique, ShouldQueue
 {
     use Queueable;
 
-    private const int MAX_CARACTERES = 20_000;
+    private const int MAX_CARACTERES = 200_000;
 
     /** Depois disso, a mesma entrada só é tentada de novo por pedido explícito. */
     private const int MAX_ERROS = 3;
@@ -44,13 +47,13 @@ final class ClassificarContratacao implements ShouldBeUnique, ShouldQueue
         return [30, 120, 600, 1800];
     }
 
-    public function handle(ClassificadorIA $ia, ControleDeOrcamento $orcamento, ValidadorDaResposta $validador, AvaliarContratacao $avaliar): void
+    public function handle(ClassificadorIA $ia, ControleDeOrcamento $orcamento, ValidadorDaResposta $validador, AvaliarContratacao $avaliar, TextoDoEdital $edital): void
     {
         $contratacao = Contratacao::with('itens')->findOrFail($this->contratacaoId);
 
         try {
             if ($orcamento->impedimento() === null) {
-                $this->classificar($contratacao, $ia, $orcamento, $validador);
+                $this->classificar($contratacao, $ia, $orcamento, $validador, $edital->documentos($contratacao->id));
             }
         } finally {
             // Sem IA a oportunidade ainda aparece, pontuada pela triagem.
@@ -58,11 +61,15 @@ final class ClassificarContratacao implements ShouldBeUnique, ShouldQueue
         }
     }
 
-    /** @throws IaIndisponivel */
-    private function classificar(Contratacao $contratacao, ClassificadorIA $ia, ControleDeOrcamento $orcamento, ValidadorDaResposta $validador): void
+    /**
+     * @param  list<Documento>  $documentos
+     *
+     * @throws IaIndisponivel
+     */
+    private function classificar(Contratacao $contratacao, ClassificadorIA $ia, ControleDeOrcamento $orcamento, ValidadorDaResposta $validador, array $documentos): void
     {
         $modelo = ConfiguracaoIa::atual()->modelo;
-        $texto = $this->texto($contratacao);
+        $texto = $this->texto($contratacao, $documentos);
         $hash = hash('sha256', implode('|', [$modelo, $ia->versaoPrompt(), $texto]));
         $anteriores = Classificacao::where('contratacao_id', $contratacao->id)->where('hash_entrada', $hash);
         if (! $this->forcar && ((clone $anteriores)->where('atual', true)->exists() || (clone $anteriores)->where('status', Classificacao::ERRO)->count() >= self::MAX_ERROS)) {
@@ -86,7 +93,7 @@ final class ClassificarContratacao implements ShouldBeUnique, ShouldQueue
             if ($resposta->dados === null) {
                 throw new RespostaInvalida((string) $resposta->problema);
             }
-            $registro += $validador->validar($resposta->dados, $texto);
+            $registro += $this->comOrigem($validador->validar($resposta->dados, $texto), new Trechos($documentos));
         } catch (RespostaInvalida $e) {
             report($e);
             Classificacao::create($registro + ['status' => Classificacao::ERRO, 'erro' => $e->getMessage()]);
@@ -101,7 +108,25 @@ final class ClassificarContratacao implements ShouldBeUnique, ShouldQueue
         });
     }
 
-    private function texto(Contratacao $c): string
+    /**
+     * A IA cita o trecho; quem aponta documento e página é a busca no texto.
+     *
+     * @param  array<string, mixed>  $dados
+     * @return array<string, mixed>
+     */
+    private function comOrigem(array $dados, Trechos $trechos): array
+    {
+        $dados['analise']['origens'] = array_filter(array_map($trechos->localizar(...), $dados['evidencias']));
+        $dados['analise']['requisitos_eliminatorios'] = array_map(
+            fn (array $r) => $r + ($trechos->localizar($r['trecho']) ?? ['documento' => null, 'pagina' => null]),
+            $dados['analise']['requisitos_eliminatorios'],
+        );
+
+        return $dados;
+    }
+
+    /** @param list<Documento> $documentos */
+    private function texto(Contratacao $c, array $documentos): string
     {
         $itens = $c->itens->map(fn ($i) => "- {$i->descricao}")->implode("\n");
 
@@ -110,6 +135,7 @@ final class ClassificarContratacao implements ShouldBeUnique, ShouldQueue
             "Objeto: {$c->objeto}",
             $c->informacao_complementar ? "Informações complementares: {$c->informacao_complementar}" : null,
             $itens !== '' ? "Itens:\n{$itens}" : null,
+            ...array_map(fn (Documento $d) => "Documento \"{$d->nome}\":\n".trim(implode("\n", $d->paginas)), $documentos),
         ]))), 0, self::MAX_CARACTERES);
     }
 }

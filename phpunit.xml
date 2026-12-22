@@ -22,8 +22,8 @@
         <server name="SESSION_DRIVER" value="array" force="true"/>
         <env name="ANTHROPIC_API_KEY" value="" force="true"/>
         <server name="ANTHROPIC_API_KEY" value="" force="true"/>
-        <env name="TELEGRAM_BOT_TOKEN" value="" force="true"/>
-        <server name="TELEGRAM_BOT_TOKEN" value="" force="true"/>
+        <env name="QUEUE_LEITURA_DRIVER" value="sync" force="true"/>
+        <server name="QUEUE_LEITURA_DRIVER" value="sync" force="true"/>
         <env name="SANCTUM_STATEFUL_DOMAINS" value="localhost:8080" force="true"/>
         <server name="SANCTUM_STATEFUL_DOMAINS" value="localhost:8080" force="true"/>
         <env name="LOG_CHANNEL" value="null" force="true"/>

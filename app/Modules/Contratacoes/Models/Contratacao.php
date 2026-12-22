@@ -2,7 +2,10 @@
 
 namespace App\Modules\Contratacoes\Models;
 
+use App\Modules\Classificacoes\Domain\Exigencia;
 use App\Modules\Classificacoes\Models\Classificacao;
+use App\Modules\Editais\Models\LeituraEdital;
+use App\Modules\Participacoes\Models\Participacao;
 use App\Support\Texto;
 use Database\Factories\ContratacaoFactory;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -15,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
+ * @property array<string, mixed> $raw
  * @property ?Carbon $data_publicacao
  * @property ?Carbon $data_abertura
  * @property ?Carbon $data_encerramento
@@ -86,6 +90,26 @@ class Contratacao extends Model
     public function classificacao(): HasOne
     {
         return $this->hasOne(Classificacao::class)->where('atual', true);
+    }
+
+    /** @return HasOne<LeituraEdital, $this> */
+    public function leitura(): HasOne
+    {
+        return $this->hasOne(LeituraEdital::class);
+    }
+
+    /** @return HasMany<Participacao, $this> */
+    public function participacoes(): HasMany
+    {
+        return $this->hasMany(Participacao::class);
+    }
+
+    /** A IA vale quando chegou a uma conclusão; senão, vale a leitura por regras do edital. */
+    public function exigencia(string $campo): Exigencia
+    {
+        $ia = Exigencia::from($this->classificacao->{$campo} ?? Exigencia::NaoIdentificado->value);
+
+        return $ia !== Exigencia::NaoIdentificado ? $ia : Exigencia::from($this->leitura->{$campo} ?? Exigencia::NaoIdentificado->value);
     }
 
     /** @param Builder<Contratacao> $query */

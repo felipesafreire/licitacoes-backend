@@ -21,6 +21,11 @@ class UserFactory extends Factory
         ];
     }
 
+    public function operador(): static
+    {
+        return $this->afterMaking(fn (User $u) => $u->forceFill(['admin' => true, 'operador' => true]));
+    }
+
     public function admin(): static
     {
         return $this->afterMaking(fn (User $u) => $u->forceFill(['admin' => true]));

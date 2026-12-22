@@ -22,6 +22,14 @@ final class BuscarContratacoes
         'situacao_id', 'situacao_nome', 'objeto', 'valor_estimado', 'data_publicacao', 'data_encerramento', 'triagem_categoria', 'candidata',
     ];
 
+    /** Mesma precedência de Contratacao::exigencia(): IA conclusiva, depois a leitura do edital. */
+    private static function exigencia(string $campo): string
+    {
+        $nada = Exigencia::NaoIdentificado->value;
+
+        return "coalesce(nullif(classificacoes.{$campo}, '{$nada}'), leituras_edital.{$campo}, '{$nada}')";
+    }
+
     /**
      * Contratações com a nota e o acompanhamento da empresa.
      *
@@ -31,6 +39,7 @@ final class BuscarContratacoes
     {
         return Contratacao::query()
             ->leftJoin('classificacoes', fn (JoinClause $j) => $j->on('classificacoes.contratacao_id', 'contratacoes.id')->where('classificacoes.atual', true))
+            ->leftJoin('leituras_edital', 'leituras_edital.contratacao_id', 'contratacoes.id')
             ->leftJoin('perfis_busca', fn (JoinClause $j) => $j->where('perfis_busca.empresa_id', $empresaId))
             ->leftJoin('avaliacoes', fn (JoinClause $j) => $j->on('avaliacoes.contratacao_id', 'contratacoes.id')->on('avaliacoes.perfil_busca_id', 'perfis_busca.id'))
             ->leftJoin('interesses', fn (JoinClause $j) => $j->on('interesses.contratacao_id', 'contratacoes.id')->where('interesses.empresa_id', $empresaId))
@@ -46,7 +55,7 @@ final class BuscarContratacoes
         return $query->with('orgao:id,cnpj,razao_social')
             ->select(array_map(fn (string $c) => "contratacoes.{$c}", self::COLUNAS))
             ->selectRaw(self::CATEGORIA.' as categoria')
-            ->addSelect(['classificacoes.resumo', 'avaliacoes.score', 'avaliacoes.compativel', 'interesses.status as interesse', ...self::EXIGENCIAS])
+            ->addSelect(['classificacoes.resumo', 'avaliacoes.score', 'avaliacoes.compativel', 'interesses.status as interesse', ...array_map(fn (string $c) => DB::raw(self::exigencia($c)." as {$c}"), self::EXIGENCIAS)])
             ->selectRaw('classificacoes.id is not null as classificada_por_ia, favoritos.id is not null as favorito');
     }
 
@@ -78,7 +87,7 @@ final class BuscarContratacoes
 
         foreach (self::EXIGENCIAS as $campo) {
             if ($valor = $f[$campo] ?? null) {
-                $q->whereRaw("coalesce(classificacoes.{$campo}, ?) = ?", [Exigencia::NaoIdentificado->value, $valor]);
+                $q->whereRaw(self::exigencia($campo).' = ?', [$valor]);
             }
         }
 

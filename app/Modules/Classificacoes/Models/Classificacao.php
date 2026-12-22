@@ -4,6 +4,10 @@ namespace App\Modules\Classificacoes\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property array<string, string>|null $evidencias
+ * @property array<string, mixed>|null $analise
+ */
 class Classificacao extends Model
 {
     public const string OK = 'ok';
@@ -18,6 +22,6 @@ class Classificacao extends Model
 
     protected function casts(): array
     {
-        return ['atual' => 'boolean', 'evidencias' => 'array', 'resposta' => 'array', 'custo_usd' => 'float'];
+        return ['atual' => 'boolean', 'evidencias' => 'array', 'analise' => 'array', 'resposta' => 'array', 'custo_usd' => 'float'];
     }
 }

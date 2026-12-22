@@ -73,6 +73,16 @@ return [
             'after_commit' => false,
         ],
 
+        // Ler um edital com OCR leva minutos: conexão própria para não prender alertas nem coleta.
+        'leitura' => [
+            'driver' => env('QUEUE_LEITURA_DRIVER', 'redis'),
+            'connection' => env('REDIS_QUEUE_CONNECTION', 'default'),
+            'queue' => 'leitura',
+            'retry_after' => 1000,
+            'block_for' => null,
+            'after_commit' => false,
+        ],
+
         'deferred' => [
             'driver' => 'deferred',
         ],

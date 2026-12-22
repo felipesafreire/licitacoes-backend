@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Http;
 final class AnthropicClassificador implements ClassificadorIA
 {
     /** Mude ao alterar o prompt ou o schema: as classificações guardam a versão usada. */
-    private const string VERSAO_PROMPT = '2026-12-21';
+    private const string VERSAO_PROMPT = '2026-12-22';
 
     private const string INSTRUCOES = <<<'TXT'
         Você avalia licitações públicas brasileiras para uma empresa que desenvolve software sob medida, sites, portais e aplicativos.
@@ -36,6 +36,14 @@ final class AnthropicClassificador implements ClassificadorIA
         - beneficio_me_epp_local: preferência ou exclusividade para ME/EPP da região.
         - cabe_me: "sim" se o texto indicar que microempresa pode participar; "nao" se a impedir.
 
+        - exclusivo_me_epp: participação exclusiva de ME/EPP. Instruções padrão sobre "itens exclusivos" não bastam.
+        - margem_preferencia: aplicação de margem de preferência nesta licitação.
+        Dados do edital: em "texto", a resposta curta; em "evidencia", o trecho literal. Sem a informação, deixe os dois vazios.
+        - prazo_execucao: prazo para executar ou entregar o objeto. Não confunda com vigência nem com prazos de atendimento a chamados.
+        - data_sessao: data e hora da sessão pública.
+        - tempo_experiencia: tempo mínimo de experiência exigido da empresa.
+        requisitos_eliminatorios: requisitos técnicos cuja falta desclassifica ou inabilita, no máximo 10, cada um com o trecho literal. Lista vazia se não houver.
+        resumo_edital: até seis frases com o que será entregue, como será pago e o que pesa na decisão de participar. Texto vazio se só houver o objeto.
         atestado_detalhe e registro_detalhe: o que é pedido, ou texto vazio.
         score_aderencia: 0 a 100, quanto o objeto é trabalho de desenvolvimento para essa empresa. Não considere região, valor, prazo nem porte.
         resumo: uma frase. motivo_score: até duas frases.
@@ -54,7 +62,7 @@ final class AnthropicClassificador implements ClassificadorIA
                 ->timeout(90)
                 ->post('https://api.anthropic.com/v1/messages', [
                     'model' => $modelo,
-                    'max_tokens' => 4096,
+                    'max_tokens' => 8192,
                     'system' => self::INSTRUCOES,
                     'messages' => [['role' => 'user', 'content' => '<licitacao>'.str_ireplace(['<licitacao>', '</licitacao>'], '', $texto).'</licitacao>']],
                     'output_config' => ['effort' => 'low', 'format' => ['type' => 'json_schema', 'schema' => self::schema()]],
@@ -86,16 +94,14 @@ final class AnthropicClassificador implements ClassificadorIA
     private static function schema(): array
     {
         $texto = ['type' => 'string'];
-        $exigencia = [
-            'type' => 'object',
-            'properties' => ['valor' => ['type' => 'string', 'enum' => array_column(Exigencia::cases(), 'value')], 'evidencia' => $texto],
-            'required' => ['valor', 'evidencia'],
-            'additionalProperties' => false,
-        ];
+        $exigencia = self::objeto(['valor' => ['type' => 'string', 'enum' => array_column(Exigencia::cases(), 'value')], 'evidencia' => $texto]);
         $campos = [
             'categoria' => ['type' => 'string', 'enum' => array_column(Categoria::cases(), 'value')],
             'resumo' => $texto,
-            ...array_fill_keys(ValidadorDaResposta::EXIGENCIAS, $exigencia),
+            'resumo_edital' => $texto,
+            ...array_fill_keys([...ValidadorDaResposta::EXIGENCIAS, ...ValidadorDaResposta::EXIGENCIAS_EDITAL], $exigencia),
+            ...array_fill_keys(ValidadorDaResposta::DADOS, self::objeto(['texto' => $texto, 'evidencia' => $texto])),
+            'requisitos_eliminatorios' => ['type' => 'array', 'items' => self::objeto(['requisito' => $texto, 'evidencia' => $texto])],
             'atestado_detalhe' => $texto,
             'registro_detalhe' => $texto,
             'complexidade_estimada' => ['type' => 'string', 'enum' => ValidadorDaResposta::COMPLEXIDADES],
@@ -103,6 +109,15 @@ final class AnthropicClassificador implements ClassificadorIA
             'score_aderencia' => ['type' => 'integer'],
         ];
 
+        return self::objeto($campos);
+    }
+
+    /**
+     * @param  array<string, mixed>  $campos
+     * @return array<string, mixed>
+     */
+    private static function objeto(array $campos): array
+    {
         return ['type' => 'object', 'properties' => $campos, 'required' => array_keys($campos), 'additionalProperties' => false];
     }
 }

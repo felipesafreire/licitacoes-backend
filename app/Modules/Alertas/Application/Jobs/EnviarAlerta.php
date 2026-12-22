@@ -42,7 +42,11 @@ final class EnviarAlerta implements ShouldQueue
         }
 
         try {
-            $mensagem = $this->contratacaoId ? $mensagens->oportunidade($this->contratacaoId, $this->empresaId) : $mensagens->resumo($this->empresaId);
+            $mensagem = match ($this->tipo()) {
+                'oportunidade' => $mensagens->oportunidade((int) $this->contratacaoId, $this->empresaId),
+                'lembrete' => $mensagens->lembretes($this->empresaId),
+                default => $mensagens->resumo($this->empresaId),
+            };
             if (! $mensagem) {
                 $this->linha()->delete();
 
@@ -56,12 +60,18 @@ final class EnviarAlerta implements ShouldQueue
         $this->linha()->update(['status' => 'enviado', 'erro' => null, 'enviado_em' => now()]);
     }
 
+    /** A chave começa pelo tipo: "oportunidade:12", "resumo:2026-12-21", "lembrete:2026-12-21". */
+    private function tipo(): string
+    {
+        return strstr($this->chave, ':', true) ?: $this->chave;
+    }
+
     private function reservar(): bool
     {
         $agora = now();
         $criada = AlertaEnviado::insertOrIgnore([
             'empresa_id' => $this->empresaId, 'canal' => $this->canal, 'chave' => $this->chave,
-            'contratacao_id' => $this->contratacaoId, 'tipo' => $this->contratacaoId ? 'oportunidade' : 'resumo',
+            'contratacao_id' => $this->contratacaoId, 'tipo' => $this->tipo(),
             'status' => 'enviando', 'created_at' => $agora, 'updated_at' => $agora,
         ]);
 

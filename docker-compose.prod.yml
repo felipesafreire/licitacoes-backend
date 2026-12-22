@@ -4,6 +4,7 @@ name: radar
 x-php: &php
   image: ${API_IMAGE:?}:${API_TAG:?}
   env_file: [.env]
+  volumes: ["arquivos:/var/www/html/storage/app/private"]
   restart: unless-stopped
   logging: &logs { driver: json-file, options: { max-size: 10m, max-file: "5" } }
   depends_on:
@@ -22,6 +23,10 @@ services:
     <<: *php
     command: php artisan queue:work redis --queue=alertas,default,sync,carga --tries=8 --timeout=120 --max-time=3600
     stop_grace_period: 130s
+  leitor:
+    <<: *php
+    command: php artisan queue:work leitura --queue=leitura --timeout=900 --max-time=3600
+    stop_grace_period: 60s
   scheduler:
     <<: *php
     command: php artisan schedule:work
@@ -58,5 +63,6 @@ services:
     logging: *logs
 
 volumes:
+  arquivos:
   pgdata:
   redisdata:

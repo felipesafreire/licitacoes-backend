@@ -14,4 +14,7 @@ interface FontePncp
 
     /** @return list<array<string, mixed>> */
     public function arquivos(ChaveCompra $chave): array;
+
+    /** Grava o arquivo em $destino e devolve o nome original. */
+    public function baixar(string $url, string $destino): string;
 }

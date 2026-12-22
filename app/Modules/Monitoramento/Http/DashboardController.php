@@ -37,11 +37,12 @@ final class DashboardController
                 ->selectRaw('contratacoes.data_publicacao::date as dia, count(*) as total')->groupBy('dia')->orderBy('dia')->get(),
             'melhores' => ContratacaoResource::collection($buscar->comResumo($abertas())->orderByDesc('avaliacoes.score')->orderBy('contratacoes.data_encerramento')->limit(5)->get()),
             'ultima_sincronizacao' => SyncLog::where('status', SyncLog::CONCLUIDO)->latest('terminado_em')->first()?->terminado_em?->toIso8601String(),
-            'ia' => ['impedimento' => $orcamento->impedimento(), 'gasto_hoje_usd' => $orcamento->gastoHoje(), 'gasto_mes_usd' => $orcamento->gastoNoMes()],
+            'ia' => ['impedimento' => $orcamento->impedimento(), 'gasto_hoje_usd' => $request->user()->operador ? $orcamento->gastoHoje() : null, 'gasto_mes_usd' => $request->user()->operador ? $orcamento->gastoNoMes() : null],
             'servicos' => [
                 'worker' => Cache::has('pulso:worker'),
+                'leitor' => Cache::has('pulso:leitor'),
                 'agendador' => Cache::has('pulso:agendador'),
-                'filas' => array_sum(array_map(fn (string $f) => Queue::size($f), ['alertas', 'default', 'sync', 'carga'])),
+                'filas' => array_sum(array_map(fn (string $f) => Queue::size($f), ['alertas', 'default', 'sync', 'carga', 'leitura'])),
                 'sincronizacoes_com_falha' => SyncLog::where('status', SyncLog::FALHOU)->count(),
             ],
         ]]);

@@ -44,12 +44,13 @@ class AppServiceProvider extends ServiceProvider
         Model::shouldBeStrict(! $this->app->isProduction());
 
         Gate::define('administrar', fn (User $user) => $user->admin);
+        // Regras, IA e coleta valem para todas as empresas da instalação.
+        Gate::define('operar', fn (User $user) => $user->operador);
         Gate::policy(Anotacao::class, AnotacaoPolicy::class);
         Gate::policy(Atestado::class, AtestadoPolicy::class);
 
-        // O painel mostra se o worker está vivo.
-        Event::listen(Looping::class, fn () => Cache::put('pulso:worker', true, 180));
-        Event::listen(JobProcessing::class, fn () => Cache::put('pulso:worker', true, 180));
+        // O painel mostra se os workers estão vivos.
+        Event::listen([Looping::class, JobProcessing::class], fn (Looping|JobProcessing $e) => Cache::put($e->connectionName === 'leitura' ? 'pulso:leitor' : 'pulso:worker', true, $e->connectionName === 'leitura' ? 1000 : 180));
 
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(240)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('login', fn (Request $r) => [

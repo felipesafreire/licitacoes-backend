@@ -15,7 +15,7 @@ final class ResumoDiario extends Command
 
     public function handle(Canais $canais): int
     {
-        foreach (ConfiguracaoNotificacao::where('resumo_diario', true)->get() as $config) {
+        foreach (ConfiguracaoNotificacao::ligadas('resumo_diario') as $config) {
             foreach ($canais->ativos($config) as $canal) {
                 EnviarAlerta::dispatch($config->empresa_id, $canal, 'resumo:'.today()->toDateString())->onQueue('alertas');
             }

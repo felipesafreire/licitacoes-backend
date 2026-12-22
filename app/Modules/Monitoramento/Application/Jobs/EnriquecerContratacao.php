@@ -6,9 +6,11 @@ use App\Modules\Classificacoes\Application\Jobs\ClassificarContratacao;
 use App\Modules\Contratacoes\Models\Arquivo;
 use App\Modules\Contratacoes\Models\Contratacao;
 use App\Modules\Contratacoes\Models\Item;
+use App\Modules\Editais\Application\Jobs\LerEdital;
 use App\Modules\Monitoramento\Domain\ChaveCompra;
 use App\Modules\Monitoramento\Domain\FontePncp;
 use App\Modules\Monitoramento\Domain\PncpIndisponivel;
+use App\Modules\PerfisDeBusca\Application\AvaliarContratacao;
 use DateTimeInterface;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -29,7 +31,7 @@ final class EnriquecerContratacao implements ShouldQueue
         return now()->addDay();
     }
 
-    public function handle(FontePncp $pncp): void
+    public function handle(FontePncp $pncp, AvaliarContratacao $avaliar): void
     {
         $contratacao = Contratacao::with('orgao')->findOrFail($this->contratacaoId);
         $chave = new ChaveCompra($contratacao->orgao->cnpj, $contratacao->ano, $contratacao->sequencial);
@@ -47,6 +49,7 @@ final class EnriquecerContratacao implements ShouldQueue
         }
 
         DB::transaction(function () use ($contratacao, $itens, $arquivos) {
+            $antes = Arquivo::where('contratacao_id', $contratacao->id)->pluck('raw', 'sequencial');
             Item::upsert(array_map(fn (array $i) => [
                 'contratacao_id' => $contratacao->id,
                 'numero' => $i['numeroItem'],
@@ -67,9 +70,18 @@ final class EnriquecerContratacao implements ShouldQueue
                 'url' => $a['url'] ?? $a['uri'],
                 'raw' => json_encode($a),
             ], $arquivos), ['contratacao_id', 'sequencial']);
+            // Arquivo substituído no PNCP precisa ser lido de novo.
+            $trocados = array_filter($arquivos, fn (array $a) => isset($antes[$a['sequencialDocumento']]) && $antes[$a['sequencialDocumento']] != $a);
+            Arquivo::where('contratacao_id', $contratacao->id)->whereIn('sequencial', array_column($trocados, 'sequencialDocumento'))->update(['leitura' => null]);
             $contratacao->update(['enriquecida_em' => now()]);
         });
 
-        ClassificarContratacao::dispatch($contratacao->id);
+        // A leitura do edital termina na classificação. Encerradas não valem o download.
+        if ($contratacao->estaAberta() && $arquivos !== []) {
+            $avaliar->executar($contratacao, alertar: false);
+            LerEdital::dispatch($contratacao->id);
+        } else {
+            ClassificarContratacao::dispatch($contratacao->id);
+        }
     }
 }

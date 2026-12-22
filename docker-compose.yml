@@ -20,6 +20,9 @@ services:
   worker:
     <<: *php
     command: php artisan queue:work redis --queue=alertas,default,sync,carga --tries=8 --timeout=120 --max-time=3600
+  leitor:
+    <<: *php
+    command: php artisan queue:work leitura --queue=leitura --timeout=900 --max-time=3600
   scheduler:
     <<: *php
     command: php artisan schedule:work

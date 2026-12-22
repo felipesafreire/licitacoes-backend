@@ -18,7 +18,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return ['password' => 'hashed', 'admin' => 'boolean'];
+        return ['password' => 'hashed', 'admin' => 'boolean', 'ativo' => 'boolean', 'operador' => 'boolean'];
     }
 
     /** @return BelongsTo<Empresa, $this> */

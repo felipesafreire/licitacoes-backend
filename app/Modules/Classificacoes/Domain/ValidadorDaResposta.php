@@ -9,6 +9,13 @@ final class ValidadorDaResposta
 {
     public const array EXIGENCIAS = ['exige_atestado', 'exige_prova_conceito', 'exige_visita_presencial', 'exige_registro_especifico', 'beneficio_me_epp_local', 'cabe_me'];
 
+    /** Só o edital responde; ficam em "analise", junto com DADOS e os requisitos eliminatórios. */
+    public const array EXIGENCIAS_EDITAL = ['exclusivo_me_epp', 'margem_preferencia'];
+
+    public const array DADOS = ['prazo_execucao', 'data_sessao', 'tempo_experiencia'];
+
+    private const int MAX_REQUISITOS = 20;
+
     public const array COMPLEXIDADES = ['baixa', 'media', 'alta', 'nao_identificada'];
 
     /**
@@ -37,22 +44,45 @@ final class ValidadorDaResposta
             'score_aderencia' => $score,
             'motivo_score' => $this->texto($dados, 'motivo_score'),
             'evidencias' => [],
+            'analise' => ['resumo_edital' => $this->texto($dados, 'resumo_edital', 3000), 'requisitos_eliminatorios' => []],
         ];
 
         $normalizado = Texto::normalizar($texto);
-        foreach (self::EXIGENCIAS as $campo) {
+        foreach ([...self::EXIGENCIAS, ...self::EXIGENCIAS_EDITAL] as $campo) {
             $valor = is_string($dados[$campo]['valor'] ?? null) ? Exigencia::tryFrom($dados[$campo]['valor']) : null;
             $evidencia = $dados[$campo]['evidencia'] ?? null;
             if (! $valor || ! is_string($evidencia)) {
                 throw new RespostaInvalida("{$campo} inválido");
             }
-            $trecho = Texto::normalizar($evidencia);
-            if ($valor !== Exigencia::NaoIdentificado && ($trecho === '' || ! str_contains($normalizado, $trecho))) {
+            if ($valor !== Exigencia::NaoIdentificado && ! $this->literal($evidencia, $normalizado)) {
                 $valor = Exigencia::NaoIdentificado;
             }
-            $saida[$campo] = $valor->value;
+            if (in_array($campo, self::EXIGENCIAS_EDITAL, true)) {
+                $saida['analise'][$campo] = $valor->value;
+            } else {
+                $saida[$campo] = $valor->value;
+            }
             if ($valor !== Exigencia::NaoIdentificado) {
                 $saida['evidencias'][$campo] = $evidencia;
+            }
+        }
+        foreach (self::DADOS as $campo) {
+            $dado = is_array($dados[$campo] ?? null) ? $dados[$campo] : [];
+            $detalhe = $this->texto($dado, 'texto', campo: $campo);
+            $evidencia = $this->texto($dado, 'evidencia', campo: $campo);
+            if ($detalhe !== '' && $this->literal($evidencia, $normalizado)) {
+                $saida['analise'][$campo] = $detalhe;
+                $saida['evidencias'][$campo] = $evidencia;
+            }
+        }
+        if (! is_array($dados['requisitos_eliminatorios'] ?? null)) {
+            throw new RespostaInvalida('requisitos_eliminatorios ausente');
+        }
+        foreach (array_slice($dados['requisitos_eliminatorios'], 0, self::MAX_REQUISITOS) as $requisito) {
+            $requisito = is_array($requisito) ? $requisito : [];
+            $evidencia = $this->texto($requisito, 'evidencia', campo: 'requisitos_eliminatorios');
+            if ($this->literal($evidencia, $normalizado)) {
+                $saida['analise']['requisitos_eliminatorios'][] = ['requisito' => $this->texto($requisito, 'requisito', campo: 'requisitos_eliminatorios'), 'trecho' => $evidencia];
             }
         }
         $saida['atestado_detalhe'] = $saida['exige_atestado'] === Exigencia::Sim->value ? ($this->texto($dados, 'atestado_detalhe') ?: null) : null;
@@ -61,13 +91,20 @@ final class ValidadorDaResposta
         return $saida;
     }
 
-    /** @param array<mixed> $dados */
-    private function texto(array $dados, string $campo): string
+    private function literal(string $evidencia, string $textoNormalizado): bool
     {
-        if (! is_string($dados[$campo] ?? null)) {
-            throw new RespostaInvalida("{$campo} ausente");
+        $trecho = Texto::normalizar($evidencia);
+
+        return $trecho !== '' && str_contains($textoNormalizado, $trecho);
+    }
+
+    /** @param array<mixed> $dados */
+    private function texto(array $dados, string $chave, int $limite = 1000, ?string $campo = null): string
+    {
+        if (! is_string($dados[$chave] ?? null)) {
+            throw new RespostaInvalida(($campo ?? $chave).' ausente');
         }
 
-        return mb_substr(trim($dados[$campo]), 0, 1000);
+        return mb_substr(trim($dados[$chave]), 0, $limite);
     }
 }

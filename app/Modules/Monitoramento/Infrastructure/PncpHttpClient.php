@@ -62,6 +62,34 @@ final class PncpHttpClient implements FontePncp
         return $this->lista($chave, 'arquivos', []);
     }
 
+    public function baixar(string $url, string $destino): string
+    {
+        // O endereço vem de dados publicados por terceiros: só o próprio PNCP é aceito, sem seguir redirecionamento.
+        if (parse_url($url, PHP_URL_SCHEME) !== 'https' || parse_url($url, PHP_URL_HOST) !== parse_url((string) config('radar.pncp.api_url'), PHP_URL_HOST)) {
+            throw new PncpRequisicaoInvalida('Endereço de arquivo fora do PNCP.');
+        }
+        $limite = config('radar.editais.max_bytes');
+        $grande = false;
+        try {
+            $resposta = $this->conferir($this->requisitar($url, [], [
+                'sink' => $destino,
+                'allow_redirects' => false,
+                // Retorno diferente de zero faz o cURL interromper o download.
+                'progress' => function (int|float $total, int|float $baixado) use ($limite, &$grande): int {
+                    return (int) ($grande = $grande || max($total, $baixado) > $limite);
+                },
+            ]));
+        } catch (PncpIndisponivel $e) {
+            throw $grande ? new PncpRequisicaoInvalida('Arquivo maior que o limite de '.intdiv($limite, 1024 * 1024).' MB.') : $e;
+        }
+        if ($resposta->status() !== 200) {
+            throw new PncpRequisicaoInvalida("PNCP não entregou o arquivo ({$resposta->status()}).");
+        }
+        preg_match('/filename="?([^";]+)/i', $resposta->header('Content-Disposition'), $m);
+
+        return mb_substr(basename(str_replace('\\', '/', mb_scrub(urldecode($m[1] ?? 'documento')))), 0, 200);
+    }
+
     /**
      * @param  array<string, int>  $parametros
      * @return list<array<string, mixed>>
@@ -83,23 +111,9 @@ final class PncpHttpClient implements FontePncp
      */
     private function get(string $url, array $parametros): ?array
     {
-        $resposta = $this->requisitar($url, $parametros);
-
-        $status = $resposta->status();
-        if ($status === 429) {
-            // O PNCP não envia Retry-After; a pausa vale para todos os workers.
-            $pausa = (int) $resposta->header('Retry-After') ?: config('radar.pncp.pausa_429');
-            Cache::put(self::PAUSA, now()->addSeconds($pausa)->timestamp, $pausa);
-            throw new PncpIndisponivel('PNCP limitou as requisições (429).', $pausa);
-        }
-        if ($resposta->serverError()) {
-            throw new PncpIndisponivel("PNCP respondeu {$status}.");
-        }
-        if ($status === 204) {
+        $resposta = $this->conferir($this->requisitar($url, $parametros));
+        if ($resposta->status() === 204) {
             return null;
-        }
-        if ($resposta->failed()) {
-            throw new PncpRequisicaoInvalida("PNCP recusou a requisição ({$status}): ".mb_substr((string) ($resposta->json('message') ?? $resposta->body()), 0, 300));
         }
 
         // O PostgreSQL não aceita o caractere nulo em texto nem em jsonb.
@@ -111,13 +125,33 @@ final class PncpHttpClient implements FontePncp
         return $corpo;
     }
 
+    private function conferir(Response $resposta): Response
+    {
+        $status = $resposta->status();
+        if ($status === 429) {
+            // O PNCP não envia Retry-After; a pausa vale para todos os workers.
+            $pausa = (int) $resposta->header('Retry-After') ?: config('radar.pncp.pausa_429');
+            Cache::put(self::PAUSA, now()->addSeconds($pausa)->timestamp, $pausa);
+            throw new PncpIndisponivel('PNCP limitou as requisições (429).', $pausa);
+        }
+        if ($resposta->serverError()) {
+            throw new PncpIndisponivel("PNCP respondeu {$status}.");
+        }
+        if ($resposta->failed()) {
+            throw new PncpRequisicaoInvalida("PNCP recusou a requisição ({$status}): ".mb_substr((string) ($resposta->json('message') ?? $resposta->body()), 0, 300));
+        }
+
+        return $resposta;
+    }
+
     /**
      * Uma requisição por vez em todos os workers, com intervalo contado a partir do fim da anterior.
      * Limitar por janela de tempo deixa passar duas chamadas coladas na virada, e o PNCP responde 429.
      *
      * @param  array<string, mixed>  $parametros
+     * @param  array<string, mixed>  $opcoes  do cliente HTTP
      */
-    private function requisitar(string $url, array $parametros): Response
+    private function requisitar(string $url, array $parametros, array $opcoes = []): Response
     {
         $timeout = config('radar.pncp.timeout');
         $trava = Cache::lock('pncp:requisicao', $timeout + 20);
@@ -137,7 +171,8 @@ final class PncpHttpClient implements FontePncp
                 Sleep::for((int) ceil($falta * 1000))->milliseconds();
             }
 
-            return Http::acceptJson()
+            return Http::accept($opcoes === [] ? 'application/json' : '*/*')
+                ->withOptions($opcoes)
                 ->withUserAgent('RadarLicitacoes/1.0')
                 ->connectTimeout(10)
                 ->timeout($timeout)

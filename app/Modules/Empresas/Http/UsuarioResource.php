@@ -17,6 +17,7 @@ final class UsuarioResource extends JsonResource
             'nome' => $this->name,
             'email' => $this->email,
             'admin' => (bool) $this->admin,
+            'operador' => (bool) $this->operador,
             'empresa' => ['id' => $this->empresa->id, 'nome' => $this->empresa->nome],
         ];
     }

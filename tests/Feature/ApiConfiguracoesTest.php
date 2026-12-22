@@ -15,9 +15,10 @@ use Database\Seeders\MunicipioSeeder;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
+use Symfony\Component\Mailer\Exception\TransportException;
 
 beforeEach(function () {
-    $this->admin = User::factory()->admin()->create()->fresh();
+    $this->admin = User::factory()->operador()->create()->fresh();
     $this->perfil = PerfilBusca::daEmpresa($this->admin->empresa_id);
     $this->actingAs($this->admin);
 });
@@ -83,19 +84,17 @@ it('mantém atestados só da própria empresa', function () {
     $this->getJson('/api/v1/atestados')->assertJsonPath('data', []);
 });
 
-it('salva notificações e testa os canais relatando cada resultado', function () {
-    Mail::fake();
-    config(['radar.telegram.token' => '1:x']);
-    Http::fake(['*' => Http::response(['ok' => false, 'description' => 'chat not found'], 400)]);
-
-    $this->putJson('/api/v1/configuracoes/notificacoes', ['email_ativo' => true, 'emails' => ['a@b.test'], 'telegram_ativo' => true,
-        'telegram_chat_id' => '-100123', 'alerta_imediato' => true, 'resumo_diario' => false])->assertOk();
+it('salva notificações e testa o e-mail relatando o resultado', function (bool $falha) {
+    $dados = ['email_ativo' => true, 'emails' => ['a@b.test'], 'alerta_imediato' => true, 'resumo_diario' => false, 'lembretes' => false];
+    $this->putJson('/api/v1/configuracoes/notificacoes', $dados)->assertOk()->assertExactJson(['data' => $dados]);
     expect(ConfiguracaoNotificacao::daEmpresa($this->admin->empresa_id)->resumo_diario)->toBeFalse();
+    if ($falha) {
+        Mail::shouldReceive('html')->andThrow(new TransportException('smtp://usuario:segredo@servidor'));
+    }
 
-    $this->postJson('/api/v1/configuracoes/notificacoes/testar')->assertOk()
-        ->assertJsonPath('data.email.ok', true)->assertJsonPath('data.telegram.ok', false)
-        ->assertJsonPath('data.telegram.erro', fn ($e) => str_contains($e, 'chat not found'));
-});
+    $r = $this->postJson('/api/v1/configuracoes/notificacoes/testar')->assertOk()->assertJsonPath('data.email.ok', ! $falha);
+    expect($r->content())->not->toContain('segredo');
+})->with([false, true]);
 
 it('nunca devolve a chave da IA', function () {
     config(['radar.ia.chave' => 'sk-secreta']);
@@ -141,3 +140,8 @@ it('consulta contratos, resume preços e mascara CPF', function () {
     $this->getJson('/api/v1/contratos/resumo')->assertOk()
         ->assertJsonPath('data.precos.0.mediana', 3000)->assertJsonPath('data.fornecedores.0.contratos', 3);
 });
+
+it('administrador que não opera a instalação não mexe no que vale para todas as empresas', function (string $metodo, string $rota) {
+    $this->actingAs(User::factory()->admin()->create()->fresh());
+    $this->json($metodo, "/api/v1/{$rota}")->assertForbidden();
+})->with([['GET', 'configuracoes/ia'], ['PUT', 'configuracoes/ia'], ['GET', 'configuracoes/regras'], ['POST', 'configuracoes/regras'], ['POST', 'sincronizacoes'], ['GET', 'empresas'], ['POST', 'empresas']]);

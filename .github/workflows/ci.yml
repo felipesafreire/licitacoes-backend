@@ -44,6 +44,7 @@ jobs:
         with: { php-version: "${{ env.PHP }}", extensions: "${{ env.EXT }}", coverage: none }
       - run: composer install --prefer-dist --no-interaction --no-progress
       - run: cp .env.example .env && php artisan key:generate
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-por catdoc
       - run: vendor/bin/pest
       # O gerador lê as colunas do banco, por isso fica neste job.
       - name: Documentação da API em dia

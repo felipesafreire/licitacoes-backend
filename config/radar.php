@@ -23,5 +23,12 @@ return [
             'claude-opus-5-6' => [4.0, 20.0],
         ],
     ],
-    'telegram' => ['token' => env('TELEGRAM_BOT_TOKEN')],
+    'editais' => [
+        'max_bytes' => 40 * 1024 * 1024,
+        'max_arquivos' => 5,
+        'max_paginas' => 400,
+        'max_paginas_ocr' => 60,
+        // As cópias podem ser baixadas de novo do PNCP; o texto extraído fica no banco.
+        'dias_guardar' => (int) env('EDITAIS_DIAS_GUARDAR', 180),
+    ],
 ];

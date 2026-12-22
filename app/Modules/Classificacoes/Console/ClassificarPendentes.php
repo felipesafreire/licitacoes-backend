@@ -21,6 +21,8 @@ final class ClassificarPendentes extends Command
             return self::SUCCESS;
         }
         $ids = Contratacao::where('candidata', true)->whereNotNull('enriquecida_em')->whereDoesntHave('classificacao')
+            // Aberta e com arquivos passa antes pela leitura do edital, que chama a classificação.
+            ->where(fn ($q) => $q->has('leitura')->orDoesntHave('arquivos')->orWhere('situacao_id', '!=', Contratacao::DIVULGADA)->orWhereNull('data_encerramento')->orWhere('data_encerramento', '<=', now()))
             ->orderByRaw('(situacao_id = 1 and data_encerramento > now()) desc nulls last')->latest('data_publicacao')
             ->limit((int) $this->option('limite'))->pluck('id');
         $ids->each(fn (int $id) => ClassificarContratacao::dispatch($id));
