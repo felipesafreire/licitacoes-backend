@@ -24,6 +24,8 @@
         <server name="ANTHROPIC_API_KEY" value="" force="true"/>
         <env name="TELEGRAM_BOT_TOKEN" value="" force="true"/>
         <server name="TELEGRAM_BOT_TOKEN" value="" force="true"/>
+        <env name="SANCTUM_STATEFUL_DOMAINS" value="localhost:8080" force="true"/>
+        <server name="SANCTUM_STATEFUL_DOMAINS" value="localhost:8080" force="true"/>
         <env name="LOG_CHANNEL" value="null" force="true"/>
         <server name="LOG_CHANNEL" value="null" force="true"/>
     </php>
