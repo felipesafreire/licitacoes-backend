@@ -15,8 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
         $middleware->throttleApi();
-        // Só o Nginx da rede interna alcança o PHP-FPM.
-        $middleware->trustProxies(at: 'REMOTE_ADDR');
+        // Nginx, Next.js e o proxy HTTPS ficam em rede privada; o primeiro endereço público da cadeia é o visitante.
+        $middleware->trustProxies(at: ['PRIVATE_SUBNETS']);
         $middleware->redirectGuestsTo(fn () => null);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

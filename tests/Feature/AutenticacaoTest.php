@@ -2,7 +2,9 @@
 
 use App\Modules\Empresas\Models\User;
 use App\Modules\PerfisDeBusca\Application\RecalcularScores;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Route;
 
 beforeEach(function () {
     $this->withHeader('Origin', 'http://localhost:8080');
@@ -34,6 +36,15 @@ it('bloqueia a sexta tentativa no mesmo minuto', function () {
 
 it('exige sessão para consultar o usuário', function () {
     $this->getJson('/api/v1/auth/me')->assertUnauthorized();
+});
+
+it('usa o IP do visitante, não o que ele declara, para limitar tentativas', function () {
+    Route::get('/api/ip', fn (Request $r) => $r->ip());
+
+    $this->withServerVariables(['REMOTE_ADDR' => '172.18.0.4', 'HTTP_X_FORWARDED_FOR' => '9.9.9.9, 203.0.113.7, 172.18.0.1'])
+        ->get('/api/ip')->assertContent('203.0.113.7');
+    $this->withServerVariables(['REMOTE_ADDR' => '203.0.113.8', 'HTTP_X_FORWARDED_FOR' => '9.9.9.9'])
+        ->get('/api/ip')->assertContent('203.0.113.8');
 });
 
 it('encerra a sessão', function () {

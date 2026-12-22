@@ -5,7 +5,7 @@ $grupos = [
     'ruido' => [0, [
         'sistema unico de saude', 'sistema de gerenciamento da tabela', 'sistema unico de assistencia social', 'sistema de registro de preco*', 'sistema registro de preco*',
         'portal de compras publicas', 'portal nacional de contratacoes publicas', 'portal de compras', 'portal da transparencia do',
-        'disponivel no site', 'atraves do site', 'pelo site', 'no site', 'no portal', 'no sitio eletronico', 'no sitio oficial', 'sistema de som', 'sistemas de som', 'por meio da plataforma', 'plataforma elevatoria*',
+        'disponivel no site', 'atraves do site', 'pelo site', 'no site', 'no portal', 'no sitio eletronico', 'atraves do sitio eletronico', 'pelo sitio eletronico', 'por meio do sitio eletronico', 'do sitio eletronico www', 'site www', 'no sitio oficial', 'sistema de som', 'sistemas de som', 'por meio da plataforma', 'plataforma elevatoria*',
         'por meio de sistema eletronico', 'por meio do sistema', 'aplicativo de mensagens',
     ]],
     'software' => [10, ['software', 'sistema informatizado', 'sistema de informacao', 'sistema computacional', 'solucao tecnologica', 'solucao digital', 'sistema de gestao', 'sistema integrado de gestao', 'sistema de informatica', 'sistema on-line', 'sistema online', 'sistema de gerenciamento', 'solucao web', 'fabrica de software', 'inteligencia artificial', 'chatbot', 'tecnologia da informacao', 'sistema web', 'plataforma digital', 'plataforma web', 'plataforma informatizada', 'plataforma tecnologica', 'plataforma online', 'plataforma integrada', 'prontuario eletronico']],

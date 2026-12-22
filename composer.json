@@ -42,7 +42,8 @@
         ],
         "lint": "pint --test",
         "analyse": "phpstan analyse --memory-limit=1G",
-        "test": "pest --parallel"
+        "test": "pest --parallel",
+        "openapi": "APP_URL=http://localhost:8080 php artisan scramble:export --path=docs/api/openapi.json"
     },
     "extra": {
         "laravel": {

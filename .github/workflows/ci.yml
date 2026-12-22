@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+env:
+  PHP: "8.4"
+  EXT: pdo_pgsql, redis, intl, zip, pcntl, bcmath
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP }}", extensions: "${{ env.EXT }}", coverage: none }
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: composer lint
+      - run: composer analyse
+      - run: composer audit
+      - name: Documentação da API em dia
+        run: composer openapi && git diff --exit-code docs/api/openapi.json
+
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env: { POSTGRES_DB: radar_test, POSTGRES_USER: radar, POSTGRES_PASSWORD: somente-ci }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U radar -d radar_test" --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env: { DB_HOST: 127.0.0.1, DB_PASSWORD: somente-ci, REDIS_HOST: 127.0.0.1 }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "${{ env.PHP }}", extensions: "${{ env.EXT }}", coverage: none }
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pest
+
+  segredos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact --no-banner
+
+  imagem:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with: { context: ., target: prod, push: false, cache-from: type=gha, cache-to: "type=gha,mode=max" }
+      - name: Arquivos de produção válidos
+        run: |
+          sh -n infrastructure/release.sh
+          touch .env
+          DB_PASSWORD=x API_IMAGE=a API_TAG=b FRONTEND_IMAGE=c FRONTEND_TAG=d docker compose -f docker-compose.prod.yml config --quiet

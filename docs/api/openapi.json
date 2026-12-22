@@ -1,0 +1,3674 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "Radar de Licita\u00e7\u00f5es",
+        "version": "1.0.0",
+        "description": "API do Radar de Licita\u00e7\u00f5es. Autentica\u00e7\u00e3o por sess\u00e3o (Laravel Sanctum): busque /sanctum/csrf-cookie, envie o cookie XSRF-TOKEN no cabe\u00e7alho X-XSRF-TOKEN e fa\u00e7a POST em /auth/login."
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080/api/v1"
+        }
+    ],
+    "paths": {
+        "/contratacoes/{contratacao}/interesse": {
+            "put": {
+                "operationId": "acompanhamento.interesse",
+                "tags": [
+                    "Acompanhamento"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "status": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "interessado",
+                                            "descartado",
+                                            null
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "status"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "interesse": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "interesse"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/favorito": {
+            "put": {
+                "operationId": "acompanhamento.favorito",
+                "tags": [
+                    "Acompanhamento"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "favorito": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "favorito"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "favorito": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "favorito"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/anotacoes": {
+            "get": {
+                "operationId": "acompanhamento.anotacoes",
+                "tags": [
+                    "Acompanhamento"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "acompanhamento.anotar",
+                "tags": [
+                    "Acompanhamento"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "texto": {
+                                        "type": "string",
+                                        "maxLength": 5000
+                                    }
+                                },
+                                "required": [
+                                    "texto"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "texto": {
+                                                    "type": "string"
+                                                },
+                                                "autor": {
+                                                    "type": "string"
+                                                },
+                                                "autor_id": {
+                                                    "type": "integer"
+                                                },
+                                                "criada_em": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "texto",
+                                                "autor",
+                                                "autor_id",
+                                                "criada_em"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/anotacoes/{anotacao}": {
+            "delete": {
+                "operationId": "acompanhamento.apagarAnotacao",
+                "tags": [
+                    "Acompanhamento"
+                ],
+                "parameters": [
+                    {
+                        "name": "anotacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The anotacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/atestados": {
+            "get": {
+                "operationId": "atestado.index",
+                "tags": [
+                    "Atestado"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Atestado"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "atestados.store",
+                "tags": [
+                    "Atestado"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "descricao": {
+                                                    "type": "string"
+                                                },
+                                                "cliente": {
+                                                    "type": "string"
+                                                },
+                                                "meses": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "categorias": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "descricao",
+                                                "cliente",
+                                                "meses",
+                                                "categorias"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/atestados/{atestado}": {
+            "put": {
+                "operationId": "atestados.update",
+                "tags": [
+                    "Atestado"
+                ],
+                "parameters": [
+                    {
+                        "name": "atestado",
+                        "in": "path",
+                        "required": true,
+                        "description": "The atestado ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "descricao": {
+                                                    "type": "string"
+                                                },
+                                                "cliente": {
+                                                    "type": "string"
+                                                },
+                                                "meses": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "categorias": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "descricao",
+                                                "cliente",
+                                                "meses",
+                                                "categorias"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "atestados.destroy",
+                "tags": [
+                    "Atestado"
+                ],
+                "parameters": [
+                    {
+                        "name": "atestado",
+                        "in": "path",
+                        "required": true,
+                        "description": "The atestado ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/auth/login": {
+            "post": {
+                "operationId": "autenticacao.login",
+                "tags": [
+                    "Autenticacao"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`UsuarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UsuarioResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/auth/me": {
+            "get": {
+                "operationId": "autenticacao.me",
+                "tags": [
+                    "Autenticacao"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UsuarioResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/UsuarioResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/auth/logout": {
+            "post": {
+                "operationId": "autenticacao.logout",
+                "tags": [
+                    "Autenticacao"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/configuracoes/ia": {
+            "get": {
+                "operationId": "configuracaoIa.show",
+                "tags": [
+                    "ConfiguracaoIa"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "ativa": {
+                                                    "type": "boolean"
+                                                },
+                                                "modelo": {
+                                                    "type": "string"
+                                                },
+                                                "limite_diario_usd": {
+                                                    "type": "number"
+                                                },
+                                                "limite_mensal_usd": {
+                                                    "type": "number"
+                                                },
+                                                "modelos": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "chave_configurada": {
+                                                    "type": "boolean"
+                                                },
+                                                "impedimento": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "sem_chave",
+                                                        "desativada",
+                                                        "limite_diario",
+                                                        "limite_mensal",
+                                                        null
+                                                    ]
+                                                },
+                                                "gasto_hoje_usd": {
+                                                    "type": "number"
+                                                },
+                                                "gasto_mes_usd": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": [
+                                                "ativa",
+                                                "modelo",
+                                                "limite_diario_usd",
+                                                "limite_mensal_usd",
+                                                "modelos",
+                                                "chave_configurada",
+                                                "impedimento",
+                                                "gasto_hoje_usd",
+                                                "gasto_mes_usd"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "configuracaoIa.update",
+                "tags": [
+                    "ConfiguracaoIa"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "ativa": {
+                                        "type": "boolean"
+                                    },
+                                    "modelo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "claude-haiku-5-5",
+                                            "claude-sonnet-5-6",
+                                            "claude-opus-5-6"
+                                        ]
+                                    },
+                                    "limite_diario_usd": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 1000
+                                    },
+                                    "limite_mensal_usd": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 10000
+                                    }
+                                },
+                                "required": [
+                                    "ativa",
+                                    "modelo",
+                                    "limite_diario_usd",
+                                    "limite_mensal_usd"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "ativa": {
+                                                    "type": "boolean"
+                                                },
+                                                "modelo": {
+                                                    "type": "string"
+                                                },
+                                                "limite_diario_usd": {
+                                                    "type": "number"
+                                                },
+                                                "limite_mensal_usd": {
+                                                    "type": "number"
+                                                },
+                                                "modelos": {
+                                                    "type": "array",
+                                                    "items": {}
+                                                },
+                                                "chave_configurada": {
+                                                    "type": "boolean"
+                                                },
+                                                "impedimento": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "enum": [
+                                                        "sem_chave",
+                                                        "desativada",
+                                                        "limite_diario",
+                                                        "limite_mensal",
+                                                        null
+                                                    ]
+                                                },
+                                                "gasto_hoje_usd": {
+                                                    "type": "number"
+                                                },
+                                                "gasto_mes_usd": {
+                                                    "type": "number"
+                                                }
+                                            },
+                                            "required": [
+                                                "ativa",
+                                                "modelo",
+                                                "limite_diario_usd",
+                                                "limite_mensal_usd",
+                                                "modelos",
+                                                "chave_configurada",
+                                                "impedimento",
+                                                "gasto_hoje_usd",
+                                                "gasto_mes_usd"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes": {
+            "get": {
+                "operationId": "contratacao.index",
+                "tags": [
+                    "Contratacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "maxLength": 200
+                        }
+                    },
+                    {
+                        "name": "categoria[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/components/schemas/Categoria"
+                            }
+                        }
+                    },
+                    {
+                        "name": "uf[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "minLength": 2,
+                                "maxLength": 2
+                            },
+                            "maxItems": 27
+                        }
+                    },
+                    {
+                        "name": "municipio[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer"
+                            },
+                            "maxItems": 100
+                        }
+                    },
+                    {
+                        "name": "modalidade[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 99
+                            }
+                        }
+                    },
+                    {
+                        "name": "situacao[]",
+                        "in": "query",
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 4
+                            }
+                        }
+                    },
+                    {
+                        "name": "valor_min",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "number",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "valor_max",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "number",
+                                "null"
+                            ],
+                            "minimum": 0
+                        }
+                    },
+                    {
+                        "name": "prazo_ate",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "score_min",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 100
+                        }
+                    },
+                    {
+                        "name": "abertas",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "compativeis",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "favoritas",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "interesse",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "interessado",
+                                "descartado",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "triagem",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "descartadas",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "exige_atestado",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/Exigencia"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "exige_prova_conceito",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/Exigencia"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "exige_visita_presencial",
+                        "in": "query",
+                        "schema": {
+                            "anyOf": [
+                                {
+                                    "$ref": "#/components/schemas/Exigencia"
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "ordenar",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "score",
+                                "prazo",
+                                "valor",
+                                "publicacao",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "direcao",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "asc",
+                                "desc",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Paginated set of `ContratacaoResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/ContratacaoResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{id}": {
+            "get": {
+                "operationId": "contratacao.show",
+                "tags": [
+                    "Contratacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "numero_controle_pncp": {
+                                                    "type": "string"
+                                                },
+                                                "objeto": {
+                                                    "type": "string"
+                                                },
+                                                "resumo": {},
+                                                "orgao": {
+                                                    "type": "string"
+                                                },
+                                                "municipio": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "uf": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "modalidade": {
+                                                    "type": "string"
+                                                },
+                                                "situacao": {
+                                                    "type": "string"
+                                                },
+                                                "aberta": {
+                                                    "type": "boolean"
+                                                },
+                                                "valor_estimado": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "data_publicacao": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "data_encerramento": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "categoria": {},
+                                                "classificada_por_ia": {
+                                                    "type": "boolean"
+                                                },
+                                                "score": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "compativel": {
+                                                    "type": "boolean"
+                                                },
+                                                "exigencias": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "atestado": {
+                                                            "type": "string"
+                                                        },
+                                                        "prova_conceito": {
+                                                            "type": "string"
+                                                        },
+                                                        "visita_presencial": {
+                                                            "type": "string"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "atestado",
+                                                        "prova_conceito",
+                                                        "visita_presencial"
+                                                    ]
+                                                },
+                                                "interesse": {},
+                                                "favorito": {
+                                                    "type": "boolean"
+                                                },
+                                                "orgao_cnpj": {
+                                                    "type": "string"
+                                                },
+                                                "unidade": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "processo": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "informacao_complementar": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "valor_homologado": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "registro_de_precos": {
+                                                    "type": "boolean"
+                                                },
+                                                "data_abertura": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "link_pncp": {
+                                                    "type": "string"
+                                                },
+                                                "link_origem": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "score_parcelas": {},
+                                                "triagem": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "categoria": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "termos": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "categoria",
+                                                        "termos"
+                                                    ]
+                                                },
+                                                "itens": {
+                                                    "type": "string"
+                                                },
+                                                "arquivos": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "titulo": {
+                                                                "type": "string"
+                                                            },
+                                                            "tipo": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "titulo",
+                                                            "tipo",
+                                                            "url"
+                                                        ]
+                                                    }
+                                                },
+                                                "classificacao": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "resumo": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "motivo_score": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "score_aderencia": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "complexidade_estimada": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "exige_atestado": {
+                                                            "type": "string"
+                                                        },
+                                                        "atestado_detalhe": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "exige_prova_conceito": {
+                                                            "type": "string"
+                                                        },
+                                                        "exige_visita_presencial": {
+                                                            "type": "string"
+                                                        },
+                                                        "exige_registro_especifico": {
+                                                            "type": "string"
+                                                        },
+                                                        "registro_detalhe": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "beneficio_me_epp_local": {
+                                                            "type": "string"
+                                                        },
+                                                        "cabe_me": {
+                                                            "type": "string"
+                                                        },
+                                                        "modelo": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "versao_prompt": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "evidencias": {
+                                                            "type": "string"
+                                                        },
+                                                        "classificada_em": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "resumo",
+                                                        "motivo_score",
+                                                        "score_aderencia",
+                                                        "complexidade_estimada",
+                                                        "exige_atestado",
+                                                        "atestado_detalhe",
+                                                        "exige_prova_conceito",
+                                                        "exige_visita_presencial",
+                                                        "exige_registro_especifico",
+                                                        "registro_detalhe",
+                                                        "beneficio_me_epp_local",
+                                                        "cabe_me",
+                                                        "modelo",
+                                                        "versao_prompt",
+                                                        "evidencias",
+                                                        "classificada_em"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "numero_controle_pncp",
+                                                "objeto",
+                                                "resumo",
+                                                "orgao",
+                                                "municipio",
+                                                "uf",
+                                                "modalidade",
+                                                "situacao",
+                                                "aberta",
+                                                "valor_estimado",
+                                                "data_publicacao",
+                                                "data_encerramento",
+                                                "categoria",
+                                                "classificada_por_ia",
+                                                "score",
+                                                "compativel",
+                                                "exigencias",
+                                                "interesse",
+                                                "favorito",
+                                                "orgao_cnpj",
+                                                "unidade",
+                                                "processo",
+                                                "informacao_complementar",
+                                                "valor_homologado",
+                                                "registro_de_precos",
+                                                "data_abertura",
+                                                "link_pncp",
+                                                "link_origem",
+                                                "score_parcelas",
+                                                "triagem",
+                                                "itens",
+                                                "arquivos",
+                                                "classificacao"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/historico": {
+            "get": {
+                "operationId": "contratacao.historico",
+                "tags": [
+                    "Contratacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "alteracoes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "campo": {
+                                                                "type": "string"
+                                                            },
+                                                            "de": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "para": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "detectada_em": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "campo",
+                                                            "de",
+                                                            "para",
+                                                            "detectada_em"
+                                                        ]
+                                                    }
+                                                },
+                                                "classificacoes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "status": {
+                                                                "type": "string"
+                                                            },
+                                                            "categoria": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "score_aderencia": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "modelo": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "versao_prompt": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "erro": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "atual": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "em": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "status",
+                                                            "categoria",
+                                                            "score_aderencia",
+                                                            "modelo",
+                                                            "versao_prompt",
+                                                            "erro",
+                                                            "atual",
+                                                            "em"
+                                                        ]
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "alteracoes",
+                                                "classificacoes"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratacoes/{contratacao}/reclassificar": {
+            "post": {
+                "operationId": "contratacao.reclassificar",
+                "tags": [
+                    "Contratacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "contratacao",
+                        "in": "path",
+                        "required": true,
+                        "description": "The contratacao ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Reclassifica\u00e7\u00e3o iniciada."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "A classifica\u00e7\u00e3o por IA n\u00e3o est\u00e1 dispon\u00edvel agora."
+                                        },
+                                        "motivo": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "enum": [
+                                                "sem_chave",
+                                                "desativada",
+                                                "limite_diario",
+                                                "limite_mensal",
+                                                null
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "motivo"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratos": {
+            "get": {
+                "operationId": "contrato.index",
+                "tags": [
+                    "Contrato"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "objeto": {
+                                                        "type": "string"
+                                                    },
+                                                    "categoria": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "uf": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "valor": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "numero_controle_pncp": {
+                                                        "type": "string"
+                                                    },
+                                                    "numero_controle_compra": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "municipio": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "orgao": {
+                                                        "type": "string"
+                                                    },
+                                                    "fornecedor": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "nome": {
+                                                                "type": "string"
+                                                            },
+                                                            "documento": {
+                                                                "type": "string"
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "nome",
+                                                            "documento"
+                                                        ]
+                                                    },
+                                                    "data_assinatura": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "vigencia_fim": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "objeto",
+                                                    "categoria",
+                                                    "uf",
+                                                    "valor",
+                                                    "numero_controle_pncp",
+                                                    "numero_controle_compra",
+                                                    "municipio",
+                                                    "orgao",
+                                                    "fornecedor",
+                                                    "data_assinatura",
+                                                    "vigencia_fim"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/contratos/resumo": {
+            "get": {
+                "operationId": "contrato.resumo",
+                "tags": [
+                    "Contrato"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "precos": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "fornecedores": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "precos",
+                                                "fornecedores"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/dashboard": {
+            "get": {
+                "operationId": "monitoramento.dashboard",
+                "tags": [
+                    "Dashboard"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "novas": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "abertas": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "encerrando": {
+                                                    "type": "integer",
+                                                    "minimum": 0
+                                                },
+                                                "valor_abertas": {
+                                                    "type": "number"
+                                                },
+                                                "por_categoria": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "por_uf": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "evolucao": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                },
+                                                "melhores": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/ContratacaoResource"
+                                                    }
+                                                },
+                                                "ultima_sincronizacao": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "ia": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "impedimento": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ],
+                                                            "enum": [
+                                                                "sem_chave",
+                                                                "desativada",
+                                                                "limite_diario",
+                                                                "limite_mensal",
+                                                                null
+                                                            ]
+                                                        },
+                                                        "gasto_hoje_usd": {
+                                                            "type": "number"
+                                                        },
+                                                        "gasto_mes_usd": {
+                                                            "type": "number"
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "impedimento",
+                                                        "gasto_hoje_usd",
+                                                        "gasto_mes_usd"
+                                                    ]
+                                                },
+                                                "servicos": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "worker": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "agendador": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "filas": {
+                                                            "type": "number"
+                                                        },
+                                                        "sincronizacoes_com_falha": {
+                                                            "type": "integer",
+                                                            "minimum": 0
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "worker",
+                                                        "agendador",
+                                                        "filas",
+                                                        "sincronizacoes_com_falha"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "total",
+                                                "novas",
+                                                "abertas",
+                                                "encerrando",
+                                                "valor_abertas",
+                                                "por_categoria",
+                                                "por_uf",
+                                                "evolucao",
+                                                "melhores",
+                                                "ultima_sincronizacao",
+                                                "ia",
+                                                "servicos"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/configuracoes/notificacoes": {
+            "get": {
+                "operationId": "notificacao.show",
+                "tags": [
+                    "Notificacao"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "notificacao.update",
+                "tags": [
+                    "Notificacao"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email_ativo": {
+                                        "type": "boolean"
+                                    },
+                                    "emails": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string",
+                                            "format": "email",
+                                            "maxLength": 255
+                                        },
+                                        "maxItems": 10,
+                                        "uniqueItems": true
+                                    },
+                                    "telegram_ativo": {
+                                        "type": "boolean"
+                                    },
+                                    "telegram_chat_id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "pattern": "^(-?\\d{1,20}|@\\w{5,32})$"
+                                    },
+                                    "alerta_imediato": {
+                                        "type": "boolean"
+                                    },
+                                    "resumo_diario": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "email_ativo",
+                                    "emails",
+                                    "telegram_ativo",
+                                    "alerta_imediato",
+                                    "resumo_diario"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {}
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/configuracoes/notificacoes/testar": {
+            "post": {
+                "operationId": "notificacao.testar",
+                "tags": [
+                    "Notificacao"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/municipios": {
+            "get": {
+                "operationId": "perfil.municipios",
+                "tags": [
+                    "Perfil"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "minLength": 2,
+                            "maxLength": 60
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/Municipio"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/perfil-busca": {
+            "get": {
+                "operationId": "perfil.show",
+                "tags": [
+                    "Perfil"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "brasil_todo": {
+                                                    "type": "boolean"
+                                                },
+                                                "raio_km": {
+                                                    "type": "integer"
+                                                },
+                                                "valor_min": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "valor_max": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "categorias": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "modalidades": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "somente_abertas": {
+                                                    "type": "boolean"
+                                                },
+                                                "ocultar_atestado": {
+                                                    "type": "boolean"
+                                                },
+                                                "ocultar_prova_conceito": {
+                                                    "type": "boolean"
+                                                },
+                                                "ocultar_presencial": {
+                                                    "type": "boolean"
+                                                },
+                                                "score_minimo_alerta": {
+                                                    "type": "integer"
+                                                },
+                                                "pesos": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "municipios": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Municipio"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "brasil_todo",
+                                                "raio_km",
+                                                "valor_min",
+                                                "valor_max",
+                                                "categorias",
+                                                "modalidades",
+                                                "somente_abertas",
+                                                "ocultar_atestado",
+                                                "ocultar_prova_conceito",
+                                                "ocultar_presencial",
+                                                "score_minimo_alerta",
+                                                "pesos",
+                                                "municipios"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "perfil.update",
+                "tags": [
+                    "Perfil"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PerfilRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "brasil_todo": {
+                                                    "type": "boolean"
+                                                },
+                                                "raio_km": {
+                                                    "type": "integer"
+                                                },
+                                                "valor_min": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "valor_max": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "categorias": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "modalidades": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "integer"
+                                                    }
+                                                },
+                                                "somente_abertas": {
+                                                    "type": "boolean"
+                                                },
+                                                "ocultar_atestado": {
+                                                    "type": "boolean"
+                                                },
+                                                "ocultar_prova_conceito": {
+                                                    "type": "boolean"
+                                                },
+                                                "ocultar_presencial": {
+                                                    "type": "boolean"
+                                                },
+                                                "score_minimo_alerta": {
+                                                    "type": "integer"
+                                                },
+                                                "pesos": {
+                                                    "type": "object",
+                                                    "additionalProperties": {
+                                                        "type": "number"
+                                                    }
+                                                },
+                                                "municipios": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "$ref": "#/components/schemas/Municipio"
+                                                    }
+                                                }
+                                            },
+                                            "required": [
+                                                "brasil_todo",
+                                                "raio_km",
+                                                "valor_min",
+                                                "valor_max",
+                                                "categorias",
+                                                "modalidades",
+                                                "somente_abertas",
+                                                "ocultar_atestado",
+                                                "ocultar_prova_conceito",
+                                                "ocultar_presencial",
+                                                "score_minimo_alerta",
+                                                "pesos",
+                                                "municipios"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/configuracoes/regras": {
+            "get": {
+                "operationId": "regra.index",
+                "tags": [
+                    "Regra"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/RegraClassificacao"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "regras.store",
+                "tags": [
+                    "Regra"
+                ],
+                "responses": {
+                    "201": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "grupo": {
+                                                    "type": "string"
+                                                },
+                                                "termo": {
+                                                    "type": "string"
+                                                },
+                                                "peso": {
+                                                    "type": "integer"
+                                                },
+                                                "ativo": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "grupo",
+                                                "termo",
+                                                "peso",
+                                                "ativo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/configuracoes/regras/{regra}": {
+            "put": {
+                "operationId": "regras.update",
+                "tags": [
+                    "Regra"
+                ],
+                "parameters": [
+                    {
+                        "name": "regra",
+                        "in": "path",
+                        "required": true,
+                        "description": "The regra ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "grupo": {
+                                                    "type": "string"
+                                                },
+                                                "termo": {
+                                                    "type": "string"
+                                                },
+                                                "peso": {
+                                                    "type": "integer"
+                                                },
+                                                "ativo": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "grupo",
+                                                "termo",
+                                                "peso",
+                                                "ativo"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "regras.destroy",
+                "tags": [
+                    "Regra"
+                ],
+                "parameters": [
+                    {
+                        "name": "regra",
+                        "in": "path",
+                        "required": true,
+                        "description": "The regra ID",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/health": {
+            "get": {
+                "operationId": "monitoramento.saude",
+                "tags": [
+                    "Saude"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/sincronizacoes": {
+            "get": {
+                "operationId": "sincronizacao.index",
+                "tags": [
+                    "Sincronizacao"
+                ],
+                "parameters": [
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "enum": [
+                                "pendente",
+                                "executando",
+                                "concluido",
+                                "falhou",
+                                null
+                            ]
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "tipo": {
+                                                        "$ref": "#/components/schemas/TipoSincronizacao"
+                                                    },
+                                                    "modalidade_id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "status": {
+                                                        "type": "string"
+                                                    },
+                                                    "proxima_pagina": {
+                                                        "type": "integer"
+                                                    },
+                                                    "total_paginas": {
+                                                        "type": [
+                                                            "integer",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "registros": {
+                                                        "type": "integer"
+                                                    },
+                                                    "novos": {
+                                                        "type": "integer"
+                                                    },
+                                                    "alterados": {
+                                                        "type": "integer"
+                                                    },
+                                                    "erro": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "data_ref": {
+                                                        "type": "string"
+                                                    },
+                                                    "iniciado_em": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "terminado_em": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "tipo",
+                                                    "modalidade_id",
+                                                    "status",
+                                                    "proxima_pagina",
+                                                    "total_paginas",
+                                                    "registros",
+                                                    "novos",
+                                                    "alterados",
+                                                    "erro",
+                                                    "data_ref",
+                                                    "iniciado_em",
+                                                    "terminado_em"
+                                                ]
+                                            }
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer"
+                                                },
+                                                "last_page": {
+                                                    "type": "integer"
+                                                },
+                                                "per_page": {
+                                                    "type": "integer"
+                                                },
+                                                "total": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "last_page",
+                                                "per_page",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "meta"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "sincronizacao.store",
+                "tags": [
+                    "Sincronizacao"
+                ],
+                "responses": {
+                    "202": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "enum": [
+                                                "Sincroniza\u00e7\u00e3o iniciada.",
+                                                "J\u00e1 existe uma sincroniza\u00e7\u00e3o de hoje em andamento."
+                                            ]
+                                        },
+                                        "agendadas": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "required": [
+                                        "message",
+                                        "agendadas"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Atestado": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "empresa_id": {
+                        "type": "integer"
+                    },
+                    "descricao": {
+                        "type": "string"
+                    },
+                    "cliente": {
+                        "type": "string"
+                    },
+                    "meses": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "categorias": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "deleted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "empresa_id",
+                    "descricao",
+                    "cliente",
+                    "meses",
+                    "categorias",
+                    "deleted_at",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "Atestado"
+            },
+            "Categoria": {
+                "type": "string",
+                "enum": [
+                    "desenvolvimento_sob_medida",
+                    "site_portal_hospedagem",
+                    "saas_aluguel",
+                    "revenda_licenca",
+                    "outros"
+                ],
+                "title": "Categoria"
+            },
+            "ContratacaoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "numero_controle_pncp": {
+                        "type": "string"
+                    },
+                    "objeto": {
+                        "type": "string"
+                    },
+                    "resumo": {},
+                    "orgao": {
+                        "type": "string"
+                    },
+                    "municipio": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "uf": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "modalidade": {
+                        "type": "string"
+                    },
+                    "situacao": {
+                        "type": "string"
+                    },
+                    "aberta": {
+                        "type": "boolean"
+                    },
+                    "valor_estimado": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "data_publicacao": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "data_encerramento": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "categoria": {},
+                    "classificada_por_ia": {
+                        "type": "boolean"
+                    },
+                    "score": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "compativel": {
+                        "type": "boolean"
+                    },
+                    "exigencias": {
+                        "type": "object",
+                        "properties": {
+                            "atestado": {
+                                "type": "string"
+                            },
+                            "prova_conceito": {
+                                "type": "string"
+                            },
+                            "visita_presencial": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "atestado",
+                            "prova_conceito",
+                            "visita_presencial"
+                        ]
+                    },
+                    "interesse": {},
+                    "favorito": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "numero_controle_pncp",
+                    "objeto",
+                    "resumo",
+                    "orgao",
+                    "municipio",
+                    "uf",
+                    "modalidade",
+                    "situacao",
+                    "aberta",
+                    "valor_estimado",
+                    "data_publicacao",
+                    "data_encerramento",
+                    "categoria",
+                    "classificada_por_ia",
+                    "score",
+                    "compativel",
+                    "exigencias",
+                    "interesse",
+                    "favorito"
+                ],
+                "title": "ContratacaoResource"
+            },
+            "Exigencia": {
+                "type": "string",
+                "enum": [
+                    "sim",
+                    "nao",
+                    "nao_identificado"
+                ],
+                "title": "Exigencia"
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255
+                    },
+                    "password": {
+                        "type": "string",
+                        "maxLength": 200
+                    }
+                },
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "title": "LoginRequest"
+            },
+            "Municipio": {
+                "type": "object",
+                "properties": {
+                    "codigo_ibge": {
+                        "type": "integer"
+                    },
+                    "nome": {
+                        "type": "string"
+                    },
+                    "uf": {
+                        "type": "string"
+                    },
+                    "latitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "longitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "codigo_ibge",
+                    "nome",
+                    "uf",
+                    "latitude",
+                    "longitude"
+                ],
+                "title": "Municipio"
+            },
+            "PerfilRequest": {
+                "type": "object",
+                "properties": {
+                    "brasil_todo": {
+                        "type": "boolean"
+                    },
+                    "municipios": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "maxItems": 100,
+                        "uniqueItems": true
+                    },
+                    "raio_km": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000
+                    },
+                    "valor_min": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1000000000000
+                    },
+                    "valor_max": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 1000000000000
+                    },
+                    "categorias": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Categoria"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                    },
+                    "modalidades": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99
+                        },
+                        "uniqueItems": true
+                    },
+                    "score_minimo_alerta": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "pesos": {
+                        "type": "object",
+                        "properties": {
+                            "software": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "regiao": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "valor": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "prazo": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "complexidade": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "exigencias": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "presencial": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            },
+                            "atestados": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 100
+                            }
+                        },
+                        "required": [
+                            "software",
+                            "regiao",
+                            "valor",
+                            "prazo",
+                            "complexidade",
+                            "exigencias",
+                            "presencial",
+                            "atestados"
+                        ]
+                    },
+                    "somente_abertas": {
+                        "type": "boolean"
+                    },
+                    "ocultar_atestado": {
+                        "type": "boolean"
+                    },
+                    "ocultar_prova_conceito": {
+                        "type": "boolean"
+                    },
+                    "ocultar_presencial": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "brasil_todo",
+                    "municipios",
+                    "raio_km",
+                    "categorias",
+                    "modalidades",
+                    "score_minimo_alerta",
+                    "pesos",
+                    "somente_abertas",
+                    "ocultar_atestado",
+                    "ocultar_prova_conceito",
+                    "ocultar_presencial"
+                ],
+                "title": "PerfilRequest"
+            },
+            "RegraClassificacao": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "grupo": {
+                        "type": "string"
+                    },
+                    "termo": {
+                        "type": "string"
+                    },
+                    "peso": {
+                        "type": "integer"
+                    },
+                    "ativo": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "grupo",
+                    "termo",
+                    "peso",
+                    "ativo",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "RegraClassificacao"
+            },
+            "TipoSincronizacao": {
+                "type": "string",
+                "enum": [
+                    "publicacao",
+                    "atualizacao",
+                    "proposta",
+                    "contrato"
+                ],
+                "title": "TipoSincronizacao"
+            },
+            "UsuarioResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "nome": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string"
+                    },
+                    "admin": {
+                        "type": "boolean"
+                    },
+                    "empresa": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "nome": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "nome"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "nome",
+                    "email",
+                    "admin",
+                    "empresa"
+                ],
+                "title": "UsuarioResource"
+            }
+        },
+        "responses": {
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthenticationException": {
+                "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "AuthorizationException": {
+                "description": "Authorization error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
