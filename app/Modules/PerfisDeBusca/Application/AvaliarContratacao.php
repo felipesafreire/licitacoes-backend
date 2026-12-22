@@ -33,7 +33,7 @@ final class AvaliarContratacao
     {
         // Relê: o mesmo objeto pode ter acabado de ganhar classificação ou leitura.
         $contratacao->load(['classificacao', 'leitura']);
-        $this->perfis ??= PerfilBusca::whereIn('empresa_id', Empresa::where('ativa', true)->select('id'))->get();
+        $this->perfis ??= PerfilBusca::whereIn('empresa_id', Empresa::comAcesso()->select('id'))->get();
         foreach ($this->perfis as $perfil) {
             $avaliacao = $this->avaliar($perfil, $contratacao);
             if ($alertar) {

@@ -23,6 +23,12 @@ return [
             'claude-opus-5-6' => [4.0, 20.0],
         ],
     ],
+    // Sem chave, ninguém paga pela internet: o operador define o prazo de cada empresa à mão.
+    'asaas' => [
+        'chave' => env('ASAAS_API_KEY'),
+        'url' => env('ASAAS_API_URL', 'https://api-sandbox.asaas.com/v3'),
+        'token_aviso' => env('ASAAS_WEBHOOK_TOKEN'),
+    ],
     'editais' => [
         'max_bytes' => 40 * 1024 * 1024,
         'max_arquivos' => 5,

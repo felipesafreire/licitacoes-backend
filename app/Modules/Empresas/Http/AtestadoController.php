@@ -3,6 +3,7 @@
 namespace App\Modules\Empresas\Http;
 
 use App\Modules\Classificacoes\Domain\Categoria;
+use App\Modules\Empresas\Application\Anexos;
 use App\Modules\Empresas\Models\Atestado;
 use App\Modules\PerfisDeBusca\Application\RecalcularScores;
 use Illuminate\Http\JsonResponse;
@@ -13,11 +14,9 @@ use Illuminate\Validation\Rule;
 
 final class AtestadoController
 {
-    private const array CAMPOS = ['id', 'descricao', 'cliente', 'meses', 'categorias'];
-
     public function index(Request $request): JsonResponse
     {
-        return response()->json(['data' => Atestado::where('empresa_id', $request->user()->empresa_id)->orderBy('id')->get(self::CAMPOS)]);
+        return response()->json(['data' => Atestado::where('empresa_id', $request->user()->empresa_id)->orderBy('id')->get()->map($this->formatar(...))]);
     }
 
     public function store(Request $request): JsonResponse
@@ -26,7 +25,7 @@ final class AtestadoController
         $atestado->save();
         RecalcularScores::dispatch();
 
-        return response()->json(['data' => $atestado->only(self::CAMPOS)], 201);
+        return response()->json(['data' => $this->formatar($atestado->refresh())], 201);
     }
 
     public function update(Request $request, Atestado $atestado): JsonResponse
@@ -35,16 +34,23 @@ final class AtestadoController
         $atestado->update($this->validar($request));
         RecalcularScores::dispatch();
 
-        return response()->json(['data' => $atestado->only(self::CAMPOS)]);
+        return response()->json(['data' => $this->formatar($atestado)]);
     }
 
-    public function destroy(Atestado $atestado): Response
+    public function destroy(Atestado $atestado, Anexos $anexos): Response
     {
         Gate::authorize('alterar', $atestado);
+        $anexos->remover($atestado);
         $atestado->delete();
         RecalcularScores::dispatch();
 
         return response()->noContent();
+    }
+
+    /** @return array{id: int, descricao: string, cliente: string, meses: int|null, categorias: list<string>, arquivo: string|null} */
+    private function formatar(Atestado $a): array
+    {
+        return ['id' => $a->id, 'descricao' => $a->descricao, 'cliente' => $a->cliente, 'meses' => $a->meses, 'categorias' => $a->categorias, 'arquivo' => $a->arquivo_nome];
     }
 
     /** @return array<string, mixed> */

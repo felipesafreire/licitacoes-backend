@@ -146,6 +146,7 @@ final class ParticipacaoController
             'na_empresa' => $i->tipo === TipoDocumento::Outro ? null : [
                 'situacao' => $documento ? $documento->situacao($c->data_encerramento) : 'ausente',
                 'validade' => $documento?->validade?->toDateString(),
+                'documento_id' => $documento?->arquivo_caminho ? $documento->id : null,
             ],
         ];
     }

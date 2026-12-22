@@ -5,7 +5,11 @@ namespace App\Modules\Empresas\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-/** @property list<string> $categorias */
+/**
+ * @property list<string> $categorias
+ * @property ?string $arquivo_caminho
+ * @property ?string $arquivo_nome
+ */
 class Atestado extends Model
 {
     use SoftDeletes;

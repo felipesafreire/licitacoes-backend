@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 /** Empresa pronta para uso: perfil de busca, alertas e primeiro administrador. */
 final class CriarEmpresa
 {
-    /** @param array{nome: string, email: string, senha: string} $admin */
+    /** @param array{nome: string, email: string, senha: string, termos_aceitos_em?: string} $admin a senha pode já vir com hash */
     public function executar(Empresa $empresa, array $admin, bool $operador = false): Empresa
     {
         DB::transaction(function () use ($empresa, $admin, $operador) {
@@ -26,6 +26,7 @@ final class CriarEmpresa
                 'password' => $admin['senha'],
                 'admin' => true,
                 'operador' => $operador,
+                'termos_aceitos_em' => $admin['termos_aceitos_em'] ?? null,
             ])->save();
         });
         RecalcularScores::dispatch();

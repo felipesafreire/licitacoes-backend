@@ -13,8 +13,13 @@ backup() {
   # Confere que o arquivo é legível antes de aceitar.
   dc exec -T postgres pg_restore -l < "$arquivo.parcial" > /dev/null
   mv "$arquivo.parcial" "$arquivo"
-  find backups -name 'radar-*.dump' -mtime +14 -delete
-  echo "Backup: $arquivo"
+  # Documentos enviados pelas empresas: ao contrário dos editais, não há de onde baixar de novo.
+  empresas="${arquivo%.dump}-empresas.tar.gz"
+  dc run --rm -T --no-deps api sh -c 'mkdir -p storage/app/private/empresas && tar -C storage/app/private -czf - empresas' > "$empresas.parcial"
+  tar -tzf "$empresas.parcial" > /dev/null
+  mv "$empresas.parcial" "$empresas"
+  find backups -name 'radar-*' -mtime +14 -delete
+  echo "Backup: $arquivo e $empresas"
 }
 
 # Encadeado com && porque "set -e" não vale dentro de uma função chamada em "if".

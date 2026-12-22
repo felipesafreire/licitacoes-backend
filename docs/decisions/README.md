@@ -17,3 +17,7 @@
 | 13 | Poppler, Tesseract e catdoc na imagem, em vez de serviço externo | Documentos não saem do servidor e não há mensalidade | Imagem maior e OCR usando o processador do servidor |
 | 14 | Papel de operador separado do administrador | Com várias empresas, uma não pode mudar a IA ou as palavras-chave das outras | Quem já era administrador virou operador na migração |
 | 15 | Outros portais pelo próprio PNCP | Licitações de Compras.gov.br, BLL, Licitanet, BNC e outros já chegam por ele; a tela mostra o portal de origem | O que um portal não publica no PNCP não aparece |
+| 16 | Asaas como serviço de pagamento, atrás de `GatewayDeCobranca` | Cobra por Pix, boleto e cartão em uma página própria, então dado de cartão não passa pelo radar | Trocar de serviço é escrever outra classe. Exige conta e chave do responsável |
+| 17 | Cadastro público e cobrança desligados de fábrica | Preço, termos e abertura ao público são decisões do responsável | O operador liga tudo em Ajustes, sem publicar versão nova |
+| 18 | Pagamento libera um mês e 5 dias | Boleto leva dias para compensar; sem folga o cliente em dia perderia o acesso | Quem para de pagar usa até 5 dias a mais |
+| 19 | Troca de plano encerra a assinatura e cria outra, sem valor proporcional | A documentação do Asaas não confirma a mudança de valor em assinatura existente | O preço novo começa na cobrança seguinte |

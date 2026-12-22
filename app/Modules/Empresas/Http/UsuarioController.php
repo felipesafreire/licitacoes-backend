@@ -2,11 +2,13 @@
 
 namespace App\Modules\Empresas\Http;
 
+use App\Modules\Empresas\Models\Empresa;
 use App\Modules\Empresas\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -21,7 +23,7 @@ final class UsuarioController
     public function store(Request $request): JsonResponse
     {
         $user = (new User)->forceFill($this->validar($request) + ['empresa_id' => $request->user()->empresa_id]);
-        $user->save();
+        $this->salvarNoLimite($user);
 
         return response()->json(['data' => $this->formatar($user->refresh())], 201);
     }
@@ -34,7 +36,7 @@ final class UsuarioController
             // Sem isto a empresa poderia ficar sem nenhum administrador.
             throw ValidationException::withMessages(['admin' => 'Você não pode desativar nem rebaixar o próprio acesso.']);
         }
-        $usuario->forceFill($dados)->save();
+        $this->salvarNoLimite($usuario->forceFill($dados));
 
         return response()->json(['data' => $this->formatar($usuario)]);
     }
@@ -54,6 +56,20 @@ final class UsuarioController
         $request->session()->regenerate();
 
         return response()->noContent();
+    }
+
+    /** Quem não ocupa uma vaga nova é salvo mesmo se o plano já estiver cheio. */
+    private function salvarNoLimite(User $user): void
+    {
+        DB::transaction(function () use ($user) {
+            if ($user->ativo && (! $user->exists || $user->isDirty('ativo'))) {
+                $limite = Empresa::with('plano')->lockForUpdate()->findOrFail($user->empresa_id)->plano?->limite_usuarios;
+                if ($limite && User::where('empresa_id', $user->empresa_id)->where('ativo', true)->count() >= $limite) {
+                    throw ValidationException::withMessages(['ativo' => "Seu plano aceita até {$limite} pessoas com acesso."]);
+                }
+            }
+            $user->save();
+        });
     }
 
     /** @return array<string, mixed> */

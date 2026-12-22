@@ -1,6 +1,6 @@
 # Radar de Licitações: API
 
-Monitora o Portal Nacional de Contratações Públicas (PNCP), separa licitações de desenvolvimento de software, dá uma nota de 0 a 100 conforme o perfil da empresa e avisa por e-mail. Lê os editais, aponta exigências com página e trecho e acompanha a proposta com um checklist de documentos.
+Monitora o Portal Nacional de Contratações Públicas (PNCP), separa licitações de desenvolvimento de software, dá uma nota de 0 a 100 conforme o perfil da empresa e avisa por e-mail. Lê os editais, aponta exigências com página e trecho e acompanha a proposta com um checklist de documentos. Pode atender várias empresas, com cadastro público, período de teste e assinatura mensal.
 
 Laravel 13, PHP 8.4, PostgreSQL 17 e Redis 7. A interface fica no repositório `licitacoes-frontend`.
 
@@ -44,6 +44,7 @@ Os testes se recusam a rodar em um banco cujo nome não comece com `radar_test`.
 | `radar:retomar` | Retoma varreduras paradas |
 | `radar:classificar-pendentes` | Envia à IA o que ainda não foi analisado |
 | `radar:ler-editais [--limite=100] [--refazer]` | Lê os editais abertos que faltam. Com `--refazer`, reaplica as regras ao que já foi lido |
+| `radar:conferir-assinaturas` | Busca pagamentos cujo aviso se perdeu e avisa quem perde o acesso em 3 dias |
 | `radar:lembretes` | Avisa sobre propostas, itens e documentos perto do prazo |
 | `radar:limpar-arquivos` | Apaga cópias de editais encerrados há mais de `EDITAIS_DIAS_GUARDAR` dias |
 | `radar:resumo-diario` | Envia o resumo do dia |

@@ -24,7 +24,8 @@ final class CriarAdmin extends Command
         }
 
         $criar->executar(
-            Empresa::firstOrNew(['nome' => $this->option('empresa')]),
+            // Sem prazo de acesso: nunca entra na empresa de um cliente que tenha escolhido o mesmo nome no cadastro público.
+            Empresa::firstOrNew(['nome' => $this->option('empresa'), 'acesso_ate' => null]),
             ['nome' => $this->option('nome'), 'email' => $dados['email'], 'senha' => $dados['senha']],
             operador: true,
         );

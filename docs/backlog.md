@@ -15,6 +15,10 @@
 | 11. Análise do edital por IA | Pronto no código; falta validar com chave real |
 | 12. Participações, checklist e documentos da empresa | Pronto |
 | 13. Várias pessoas e várias empresas | Pronto |
+| 14. Cadastro público, teste, planos, assinatura e cobrança | Pronto no código; falta validar com conta do Asaas |
+| 15. Recuperação de senha por e-mail | Pronto |
+| 16. Arquivos de documentos e atestados, com cópia de segurança | Pronto |
+| 17. Planilhas de licitações e contratos | Pronto |
 
 ## Próximos, em ordem sugerida
 
@@ -24,5 +28,6 @@
 
 ## Depende de decisão do responsável
 
-- Venda como serviço: cadastro aberto, planos e cobrança. Falta definir preço, regras comerciais e conta de pagamento.
-- Guardar os arquivos dos documentos da empresa. Hoje fica só a validade.
+- Abrir a venda: preço dos planos, texto dos termos de uso e da política de privacidade, conta no Asaas.
+- Emissão de nota fiscal das assinaturas.
+- Prazo para apagar os dados de clientes que saíram. Hoje nada é apagado sozinho.

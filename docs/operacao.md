@@ -53,9 +53,25 @@ Backup do banco, download das imagens, migração, troca dos containers e checag
 O serviço `leitor` baixa e lê os arquivos em uma fila própria, para um PDF pesado não atrasar alertas. A imagem já traz `pdftotext`, `tesseract` (OCR em português) e `catdoc`.
 
 - As cópias ficam no volume `arquivos`. Cada arquivo tem no máximo 40 MB e cada licitação, 5 arquivos lidos. Reserve espaço e acompanhe com `docker system df -v`. Todo domingo são apagadas as cópias de licitações encerradas há mais de 180 dias, exceto as que têm participação.
-- O texto lido fica no banco e entra no backup. **As cópias dos arquivos não entram**; elas podem ser baixadas de novo do PNCP enquanto estiverem publicadas.
+- O texto lido fica no banco e entra no backup. **As cópias dos editais não entram**; elas podem ser baixadas de novo do PNCP enquanto estiverem publicadas.
 - Baixar arquivos usa a mesma trava de uma chamada por vez ao PNCP. Durante a carga inicial a leitura anda devagar: cerca de 2 arquivos por minuto.
 - Depois de mudar as regras de leitura no código, rode `radar:ler-editais --limite=5000 --refazer`.
+
+## Vender o acesso
+
+Tudo nasce desligado. Para ligar:
+
+1. **Termos.** Publique em uma página sua os termos de uso e a política de privacidade.
+2. **Pagamento (opcional).** Crie a conta no Asaas e gere a chave. No `.env`, preencha `ASAAS_API_KEY`, `ASAAS_API_URL=https://api.asaas.com/v3` e `ASAAS_WEBHOOK_TOKEN` (32 a 255 caracteres; `openssl rand -hex 32` serve). Depois, `radar up -d --force-recreate api worker scheduler`.
+3. **Aviso do Asaas.** Cadastre no painel deles um webhook para `https://<seu domínio>/api/v1/webhooks/asaas`, com o mesmo token, versão 3 da API, envio sequencial e todos os eventos de cobrança (`PAYMENT_*`).
+4. **Planos e cadastro.** Em Ajustes > Planos, crie os planos, informe o endereço dos termos e abra o cadastro.
+
+Antes de abrir ao público, faça uma assinatura completa no ambiente de testes deles (`https://api-sandbox.asaas.com/v3`, com chave própria): o código só foi exercitado com respostas simuladas.
+
+- Sem a chave, os clientes combinam o pagamento com você: defina plano e prazo em Ajustes > Empresas.
+- Se o Asaas falhar 15 entregas seguidas, ele pausa a fila de avisos e é preciso reativá-la no painel deles. Enquanto isso, a conferência das 06:30 recupera os pagamentos.
+- Desativar uma empresa cancela a assinatura dela antes. Estorno ou contestação no cartão corta o acesso.
+- Nota fiscal não é emitida pelo radar.
 
 ## Empresas e acessos
 
@@ -63,7 +79,7 @@ O serviço `leitor` baixa e lê os arquivos em uma fila própria, para um PDF pe
 |---|---|
 | Usuário | Consultar, marcar interesse, anotar, montar propostas |
 | Administrador | Também mudar o perfil, os alertas, os documentos e a equipe da empresa |
-| Operador | Também mexer no que vale para todos: IA, palavras-chave, coleta e empresas. Só o comando `radar:criar-admin` cria um |
+| Operador | Também mexer no que vale para todos: IA, palavras-chave, coleta, empresas e planos. Só o comando `radar:criar-admin` cria um |
 
 Desativar uma pessoa ou empresa encerra as sessões abertas na requisição seguinte.
 
@@ -71,16 +87,19 @@ Desativar uma pessoa ou empresa encerra as sessões abertas na requisição segu
 
 ```bash
 ./release.sh rollback     # volta para a versão anterior
-./release.sh backup       # cria backups/radar-<data>.dump; apaga os com mais de 14 dias
+./release.sh backup       # cria o .dump do banco e o .tar.gz dos documentos das empresas; apaga os com mais de 14 dias
 ```
 
 Backup diário no `crontab`: `0 2 * * * /opt/radar/release.sh backup`. Copie a pasta `backups` para fora do servidor; ela fica no mesmo disco do banco.
 
-Restaurar **apaga os dados atuais** e coloca os do arquivo:
+O segundo arquivo, `radar-<data>-empresas.tar.gz`, traz os documentos e atestados enviados pelas empresas.
+
+Restaurar **apaga os dados atuais** e coloca os do arquivo. Use os dois da mesma data:
 
 ```bash
 radar stop api worker leitor scheduler
 radar exec -T postgres pg_restore -U radar -d radar --clean --if-exists < backups/radar-<data>.dump
+radar run --rm -T --no-deps api tar -C storage/app/private -xzf - < backups/radar-<data>-empresas.tar.gz
 radar up -d
 ```
 

@@ -65,6 +65,15 @@ final class BuscarContratacoes
      */
     public function executar(int $empresaId, array $f): LengthAwarePaginator
     {
+        return $this->filtrar($empresaId, $f)->paginate($f['per_page'] ?? 20);
+    }
+
+    /**
+     * @param  array<string, mixed>  $f  filtros validados por FiltroRequest
+     * @return Builder<Contratacao>
+     */
+    public function filtrar(int $empresaId, array $f): Builder
+    {
         $q = $this->comResumo($this->base($empresaId))
             ->where('contratacoes.candidata', ($f['triagem'] ?? null) !== 'descartadas')
             ->when($f['q'] ?? null, fn ($q, $v) => $q->busca($v))
@@ -95,6 +104,6 @@ final class BuscarContratacoes
         $coluna = ['score' => 'avaliacoes.score', 'prazo' => 'contratacoes.data_encerramento', 'valor' => 'contratacoes.valor_estimado', 'publicacao' => 'contratacoes.data_publicacao'][$ordem];
         $direcao = ($f['direcao'] ?? ($ordem === 'prazo' ? 'asc' : 'desc')) === 'asc' ? 'asc' : 'desc';
 
-        return $q->orderByRaw("{$coluna} {$direcao} nulls last")->orderByDesc('contratacoes.id')->paginate($f['per_page'] ?? 20);
+        return $q->orderByRaw("{$coluna} {$direcao} nulls last")->orderByDesc('contratacoes.id');
     }
 }

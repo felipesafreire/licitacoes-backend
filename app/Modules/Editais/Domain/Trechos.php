@@ -35,7 +35,8 @@ final class Trechos
             foreach ($casos as $caso) {
                 [$inicio, $fim] = $this->limites($p['normalizado'], $caso[0][1], strlen($caso[0][0]));
                 yield [
-                    'frase' => substr($p['normalizado'], $inicio, $fim - $inicio),
+                    // Alguns PDFs separam a letra acentuada: "nã o será".
+                    'frase' => (string) preg_replace('/\bna o\b/', 'nao', substr($p['normalizado'], $inicio, $fim - $inicio)),
                     'casamento' => array_map(fn (array $g) => $g[0], $caso),
                     'trecho' => trim(mb_substr($p['original'], mb_strlen(substr($p['normalizado'], 0, $inicio)), mb_strlen(substr($p['normalizado'], $inicio, $fim - $inicio)))),
                     'documento' => $p['documento'],

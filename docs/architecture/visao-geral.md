@@ -1,6 +1,6 @@
 # Arquitetura
 
-Monólito modular em `app/Modules`. Cada módulo reúne seu domínio, casos de uso, modelos e controladores. Só há interface onde existe um sistema externo: `FontePncp`, `ClassificadorIA` e `CanalDeAlerta`.
+Monólito modular em `app/Modules`. Cada módulo reúne seu domínio, casos de uso, modelos e controladores. Só há interface onde existe um sistema externo: `FontePncp`, `ClassificadorIA`, `CanalDeAlerta` e `GatewayDeCobranca`.
 
 ```
 PNCP ──> SincronizarPagina ──> triagem por palavras-chave ──> descartada (fica na base, consultável)
@@ -23,4 +23,7 @@ PNCP ──> SincronizarPagina ──> triagem por palavras-chave ──> descar
 - **Duas leituras, uma resposta.** As regras leem o edital sem custo; a IA, quando ligada, lê o mesmo texto. Vale a conclusão da IA se houver; senão, a das regras. Cada resposta guarda trecho, documento e página.
 - **Arquivo é conteúdo de terceiros.** Só se baixa do domínio do PNCP, sem seguir redirecionamento e com limite de tamanho. As ferramentas rodam com limite de tempo, e a cópia só é entregue como anexo.
 - **Isolamento por empresa.** Perfil, notas, propostas, documentos e equipe pertencem à empresa; recurso de outra responde 404.
+- **Acesso com prazo.** `empresas.acesso_ate` decide se a empresa usa o sistema; vazio é sem prazo. Vencido, só a conta e a assinatura respondem (as demais rotas devolvem 402), e os alertas e as notas param. Nada é apagado.
+- **Pagamento idempotente.** O aviso do Asaas e a conferência diária passam pelo mesmo caso de uso, `RegistrarCobranca`, que guarda o estado de cada cobrança. Aviso repetido ou fora de ordem não muda o prazo.
+- **Cadastro sem lixo no banco.** O pedido fica no Redis por 24 horas; a empresa só é criada quando o e-mail é confirmado.
 - **Mesma origem.** O nginx entrega `/api` e `/sanctum` ao Laravel e o resto ao Next.js. A sessão é um cookie HttpOnly.

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Modules\Assinaturas\Domain\GatewayDeCobranca;
+use App\Modules\Assinaturas\Infrastructure\AsaasGateway;
 use App\Modules\Classificacoes\Application\Triagem;
 use App\Modules\Classificacoes\Domain\ClassificadorIA;
 use App\Modules\Classificacoes\Infrastructure\AnthropicClassificador;
@@ -29,6 +31,7 @@ class AppServiceProvider extends ServiceProvider
     /** @var array<class-string, class-string> */
     public array $bindings = [
         FontePncp::class => PncpHttpClient::class,
+        GatewayDeCobranca::class => AsaasGateway::class,
         ClassificadorIA::class => AnthropicClassificador::class,
     ];
 
@@ -57,5 +60,11 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(5)->by(mb_strtolower((string) $r->input('email')).'|'.$r->ip()),
             Limit::perMinute(30)->by($r->ip()),
         ]);
+        // Cada pedido manda um e-mail: o limite por endereço impede usar o radar para importunar alguém.
+        RateLimiter::for('cadastro', fn (Request $r) => [
+            Limit::perMinute(5)->by('ip:'.$r->ip()),
+            Limit::perHour(5)->by('email:'.mb_strtolower((string) $r->input('email'))),
+        ]);
+        RateLimiter::for('confirmacao', fn (Request $r) => Limit::perMinute(10)->by($r->ip()));
     }
 }

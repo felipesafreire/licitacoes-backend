@@ -18,10 +18,10 @@ class ConfiguracaoNotificacao extends Model
         return ['emails' => 'array', 'email_ativo' => 'boolean', 'lembretes' => 'boolean', 'alerta_imediato' => 'boolean', 'resumo_diario' => 'boolean'];
     }
 
-    /** @return Collection<int, self> das empresas ativas com a opção ligada */
+    /** @return Collection<int, self> das empresas com acesso e com a opção ligada */
     public static function ligadas(string $opcao): Collection
     {
-        return self::where($opcao, true)->whereIn('empresa_id', Empresa::where('ativa', true)->select('id'))->get();
+        return self::where($opcao, true)->whereIn('empresa_id', Empresa::comAcesso()->select('id'))->get();
     }
 
     public static function daEmpresa(int $empresaId): self

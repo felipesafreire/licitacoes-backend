@@ -13,6 +13,7 @@ Schedule::command('radar:ler-editais')->hourlyAt(20)->onOneServer();
 Schedule::command('radar:limpar-arquivos')->weeklyOn(0, '02:00')->onOneServer();
 Schedule::command('radar:classificar-pendentes')->everyThirtyMinutes()->onOneServer();
 Schedule::job(new RecalcularScores)->dailyAt('05:30')->onOneServer();
+Schedule::command('radar:conferir-assinaturas')->dailyAt('06:30')->onOneServer();
 Schedule::command('radar:lembretes')->dailyAt('07:00')->onOneServer();
 Schedule::command('radar:resumo-diario')->dailyAt('07:30')->onOneServer();
 Schedule::call(fn () => Cache::put('pulso:agendador', true, 180))->everyMinute();

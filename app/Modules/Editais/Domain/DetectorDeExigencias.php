@@ -11,7 +11,7 @@ use App\Modules\Participacoes\Domain\TipoDocumento;
  */
 final class DetectorDeExigencias
 {
-    private const string CONDICIONAL = '/quando for o caso|se for o caso|quando couber|se couber|caso (seja|haja|houver|a administracao)|se houver|quando (exigid|necessari|solicitad|previst|aplicavel)|se (exigid|necessari)|eventual|podera (ser )?(exigi|solicita|convoca|requer|requisita)|estrangeir/';
+    private const string CONDICIONAL = '/quando for o caso|se for o caso|quando couber|se couber|caso (seja|haja|houver|a administracao)|se houver|quando (exigi|necessari|solicitad|requisitad|previst|aplica)|se (exigi|necessari)|sempre que necessari|eventual|podera (ser )?(exigi|solicita|convoca|requer|requisita|concedid|estabelec)|estrangeir/';
 
     private const string DISPENSA = '/\bnao (se )?(e|sera|serao|ha|havera|aplica\w*|aplicavel|exig\w*|necessit\w*|haver\w*)\b.{0,60}(exig|necess|obrigat|solicit|aplic|realiz|previst)|nao (ha|haver\w*)\b.{0,40}(prova|visita|vistoria|margem|exclusiv|atestad|preferencia)|nao (se aplica|exigid|necessari|obrigatori|aplicavel)|dispensad[ao]s?\b|dispensa-se|\bsem (a )?(necessidade|exigencia|obrigatoriedade)|inaplicavel/';
 
@@ -25,17 +25,17 @@ final class DetectorDeExigencias
         'exige_atestado' => ['/(atestad|declarac|certida)\w*[^.;]{0,60}(capacidade|aptidao|capacitacao)[^.;]{0,25}tecnic\w*|atestad\w* (tecnic|de desempenho|de fornecimento)\w*|comprovacao de (aptidao|capacidade tecnica)/', '/\bdever|obrigatori|exig|necessari|comprov|apresenta|emitid|expedid|fornecid|qualificacao tecnic/', null],
         'exige_prova_conceito' => ['/prova\w* de conceito|\bpoc\b|(demonstracao|amostra|teste de conformidade) (tecnica )?d[aoe] (sistema|solucao|software|aplica)\w*/', '/\bdever|obrigatori|sera (realizad|submetid|convocad|aplicad|exigid)|serao (realizad|submetid|convocad|exigid)|convocad|submeter|desclassific|reprovad|aprovad/', null],
         'exige_visita_tecnica' => ['/(visita|vistoria)s? (tecnica|previa|in loco|ao local|as instalacoes|facultativa|obrigatoria)|(realizacao|atestado|declaracao|termo) d[ae] (visita|vistoria)/', '/(visita|vistoria)[^.;]{0,80}(obrigatori|indispensavel|imprescindivel)|obrigatori\w*[^.;]{0,60}(visita|vistoria)|devera[^.;]{0,40}(realizar|efetuar|fazer|agendar)[^.;]{0,30}(visita|vistoria)/', '/facultativ|facultad|opcional|\bpodera|nao obrigatori|se (assim )?(desejar|quiser|entender)|caso (queira|deseje|opte|entenda)|assegurad|direito de|declaracao[^.;]{0,60}(conheciment|dispens|renunci|nao realiz)/', '/facultad\w* (ao|a) (pregoeir|agente|administra|comissao|contratante)/'],
-        'exige_presencial' => ['/(atendimento|suporte|treinamento|capacitacao|implantacao|manutencao|servicos?|visitas?|comparecimento|avaliacao tecnica)[^.;]{0,60}\b(presencia\w+|in loco)\b/', '/\bdever|obrigatori|sera\b|serao\b|exig|necessari/', '/exclusivamente (de forma )?remot|100% remot|integralmente remot/', '/presencia\w+[^.;]{0,20}\b(ou|e\/ou)\b[^.;]{0,20}(remot|distancia|on-?line|virtua|ead)|(remot\w*|distancia|on-?line|virtua\w*|ead)[^.;]{0,20}\b(ou|e\/ou)\b[^.;]{0,20}presencia/'],
+        'exige_presencial' => ['/(atendimento|suporte|treinamento|capacitacao|implantacao|manutencao|servicos?|visitas?|comparecimento|avaliacao tecnica)[^.;]{0,60}\b(presencia\w+|in loco)\b/', '/\bdever|obrigatori|sera\b|serao\b|exig|necessari/', '/exclusivamente (de forma )?remot|100% remot|integralmente remot/', '/presencia\w+[^.;]{0,20}\b(ou|e\/ou)\b[^.;]{0,20}(remot|distancia|on-?line|virtua|ead)|(remot\w*|distancia|on-?line|virtua\w*|ead)[^.;]{0,20}\b(ou|e\/ou)\b[^.;]{0,20}presencia|cidada|autoatendimento|presencia\w+ (e )?permitid/'],
         'exige_registro_especifico' => ['/\b(crea|cau|cra|crq|cft|inpi)\b|(registro|homologa\w*|certifica\w*)[^.;]{0,60}\banatel\b|(registro|inscricao)[^.;]{0,40}(entidade|conselho|orgao)[^.;]{0,20}(profissional|classe|competente)/', '/\bdever|obrigatori|exig|necessari|comprova|apresent|plena validade|requisito|mediante/', null],
         'exclusivo_me_epp' => [
             '/exclusiv\w*[^.;]{0,90}(microempresa|micro empresa|\bme ?(\/|e|-) ?epp|pequeno porte)|(microempresa|\bme ?(\/|e|-) ?epp|pequeno porte)[^.;]{0,60}\bexclusiv\w*/',
             '/(participacao|licitacao|certame|disputa|contratacao|pregao|dispensa)[^.;]{0,40}\bexclusiv|destinad\w+ exclusiv/',
-            '/ampla (concorrencia|participacao|disputa)|\bsem exclusividade|\bexclusiv[^.;:]{0,60}: ?nao\b|\bnao (e|sera|ha|havera|sendo|esta)\b[^.;]{0,50}exclusiv/',
+            '/ampla (concorrencia|participacao|disputa)|\bsem exclusividade|\bexclusiv[^.;:]{0,60}: ?nao\b|\bnao (e|sera|serao|ha|havera|sendo|esta)\b[^.;]{0,50}exclusiv/',
             // Instruções padrão de preenchimento, que valem para qualquer edital.
             '/n?os? ite(m|ns) (nao )?(exclusiv|em que)|para os? (item|itens|lotes?|grupos?)( ou (grupos?|lotes?|itens))? de participacao exclusiva|itens nao exclusiv|assinalacao|hipoteses|nao for exclusiv/',
         ],
         'beneficio_me_epp_local' => ['/(microempresa|me ?[\/e] ?epp|pequeno porte)[^.;]{0,160}(sediad\w+|ambito) (local|regional|n[oa] (municipio|regiao))|(sediad\w+|ambito) (local|regional|n[oa] (municipio|regiao))[^.;]{0,120}(microempresa|me ?[\/e] ?epp|pequeno porte)/', '/prioridade|preferencia|exclusiv|assegurad|dever|sera\b/', null],
-        'margem_preferencia' => ['/marge\w* de preferencia/', '/sera (aplicad|concedid|assegurad|observad)|aplica-se|fica estabelecid|havera/', null],
+        'margem_preferencia' => ['/marge\w* de preferencia/', '/sera (aplicad|concedid|assegurad|observad)|aplica-se|fica estabelecid|havera/', null, '/desempate|fizerem jus/'],
     ];
 
     /** Dados que não são sim ou não: o valor lido vai em "detalhe". */
@@ -123,6 +123,8 @@ final class DetectorDeExigencias
         $primeiros = [];
         foreach ($trechos->procurar($termo) as $t) {
             $valor = match (true) {
+                // Várias perguntas na mesma linha de um formulário: não dá para saber de qual é a caixa marcada.
+                substr_count($t['frase'], '?') > 1 => Exigencia::NaoIdentificado,
                 (bool) preg_match('/\( ?x? ?\)/', $t['frase']) => $this->marcada($t['frase']),
                 // Pergunta de formulário sem caixa marcada: a resposta está em outro ponto da página.
                 str_contains($t['frase'], '?'), (bool) preg_match(self::FUNCAO, $t['frase']) => Exigencia::NaoIdentificado,

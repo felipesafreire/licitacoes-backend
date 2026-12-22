@@ -4,14 +4,17 @@ namespace App\Modules\Contratacoes\Http;
 
 use App\Modules\Classificacoes\Application\ControleDeOrcamento;
 use App\Modules\Classificacoes\Application\Jobs\ClassificarContratacao;
+use App\Modules\Classificacoes\Domain\Categoria;
 use App\Modules\Classificacoes\Models\Classificacao;
 use App\Modules\Contratacoes\Application\BuscarContratacoes;
 use App\Modules\Contratacoes\Application\ExigenciasDaLicitacao;
 use App\Modules\Contratacoes\Models\Arquivo;
 use App\Modules\Contratacoes\Models\Contratacao;
+use App\Support\Csv;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ContratacaoController
 {
@@ -20,6 +23,19 @@ final class ContratacaoController
     public function index(FiltroRequest $request): AnonymousResourceCollection
     {
         return ContratacaoResource::collection($this->buscar->executar($request->user()->empresa_id, $request->validated()));
+    }
+
+    /** Os mesmos filtros da lista. Para no limite de linhas do CSV. */
+    public function exportar(FiltroRequest $request): StreamedResponse
+    {
+        $linhas = $this->buscar->filtrar($request->user()->empresa_id, $request->validated())->limit(Csv::MAXIMO)->get();
+
+        return Csv::baixar('licitacoes.csv', ['Nota', 'Objeto', 'Órgão', 'Município', 'UF', 'Modalidade', 'Situação', 'Categoria', 'Valor estimado', 'Publicação', 'Encerramento', 'Link'],
+            $linhas->map(fn (Contratacao $c) => [
+                $c->getAttribute('score'), $c->objeto, $c->orgao->razao_social, $c->municipio_nome, $c->uf, $c->modalidade_nome, $c->situacao_nome,
+                Categoria::tryFrom((string) $c->getAttribute('categoria'))?->nome(), $c->valor_estimado ?: null,
+                $c->data_publicacao?->format('d/m/Y'), $c->data_encerramento?->format('d/m/Y H:i'), $c->linkPncp(),
+            ])->all());
     }
 
     public function show(Request $request, int $id, ExigenciasDaLicitacao $exigencias): JsonResponse

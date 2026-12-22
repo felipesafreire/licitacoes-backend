@@ -2,6 +2,7 @@
 
 namespace App\Modules\Participacoes\Http;
 
+use App\Modules\Empresas\Application\Anexos;
 use App\Modules\Participacoes\Domain\TipoDocumento;
 use App\Modules\Participacoes\Models\DocumentoEmpresa;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,7 @@ final class DocumentoController
     {
         $documento = DocumentoEmpresa::create($this->validar($request) + ['empresa_id' => $request->user()->empresa_id]);
 
-        return response()->json(['data' => $this->formatar($documento)], 201);
+        return response()->json(['data' => $this->formatar($documento->refresh())], 201);
     }
 
     public function update(Request $request, DocumentoEmpresa $documento): JsonResponse
@@ -34,9 +35,10 @@ final class DocumentoController
         return response()->json(['data' => $this->formatar($documento)]);
     }
 
-    public function destroy(Request $request, DocumentoEmpresa $documento): Response
+    public function destroy(Request $request, DocumentoEmpresa $documento, Anexos $anexos): Response
     {
         $this->conferirDono($request, $documento);
+        $anexos->remover($documento);
         $documento->delete();
 
         return response()->noContent();
@@ -57,9 +59,9 @@ final class DocumentoController
         ]);
     }
 
-    /** @return array{id: int, tipo: string, nome: string, descricao: string|null, validade: string|null, situacao: string} */
+    /** @return array{id: int, tipo: string, nome: string, descricao: string|null, validade: string|null, situacao: string, arquivo: string|null} */
     private function formatar(DocumentoEmpresa $d): array
     {
-        return ['id' => $d->id, 'tipo' => $d->tipo->value, 'nome' => $d->nome(), 'descricao' => $d->descricao, 'validade' => $d->validade?->toDateString(), 'situacao' => $d->situacao()];
+        return ['id' => $d->id, 'tipo' => $d->tipo->value, 'nome' => $d->nome(), 'descricao' => $d->descricao, 'validade' => $d->validade?->toDateString(), 'situacao' => $d->situacao(), 'arquivo' => $d->arquivo_nome];
     }
 }

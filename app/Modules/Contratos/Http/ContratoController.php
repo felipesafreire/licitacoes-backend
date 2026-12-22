@@ -4,11 +4,13 @@ namespace App\Modules\Contratos\Http;
 
 use App\Modules\Classificacoes\Domain\Categoria;
 use App\Modules\Contratos\Models\Contrato;
+use App\Support\Csv;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class ContratoController
 {
@@ -27,6 +29,17 @@ final class ContratoController
             ]),
             'meta' => ['current_page' => $pagina->currentPage(), 'last_page' => $pagina->lastPage(), 'per_page' => $pagina->perPage(), 'total' => $pagina->total()],
         ]);
+    }
+
+    public function exportar(Request $request): StreamedResponse
+    {
+        $linhas = $this->filtrar($request)->with(['orgao:id,razao_social', 'fornecedor'])->latest('data_assinatura')->latest('id')->limit(Csv::MAXIMO)->get();
+
+        return Csv::baixar('contratos.csv', ['Objeto', 'Categoria', 'Órgão', 'Município', 'UF', 'Fornecedor', 'Documento', 'Valor', 'Assinatura', 'Fim da vigência'],
+            $linhas->map(fn (Contrato $c) => [
+                $c->objeto, Categoria::tryFrom((string) $c->categoria)?->nome(), $c->orgao->razao_social, $c->municipio_nome, $c->uf,
+                $c->fornecedor->nome, $c->fornecedor->documentoPublico(), $c->valor, $c->data_assinatura?->format('d/m/Y'), $c->vigencia_fim?->format('d/m/Y'),
+            ])->all());
     }
 
     public function resumo(Request $request): JsonResponse

@@ -9,4 +9,15 @@ enum Categoria: string
     case Saas = 'saas_aluguel';
     case Revenda = 'revenda_licenca';
     case Outros = 'outros';
+
+    public function nome(): string
+    {
+        return match ($this) {
+            self::SobMedida => 'Desenvolvimento sob medida',
+            self::Site => 'Site, portal e hospedagem',
+            self::Saas => 'Aluguel de sistema',
+            self::Revenda => 'Revenda de licença',
+            self::Outros => 'Outros',
+        };
+    }
 }

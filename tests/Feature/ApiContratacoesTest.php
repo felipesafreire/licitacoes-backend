@@ -170,3 +170,14 @@ it('resume o painel', function () {
         ->assertJsonPath('data.ia.impedimento', 'sem_chave')
         ->assertJsonStructure(['data' => ['novas', 'encerrando', 'por_categoria', 'por_uf', 'evolucao', 'melhores', 'ultima_sincronizacao', 'servicos' => ['worker', 'agendador', 'filas']]]);
 });
+
+it('exporta a lista filtrada em CSV, sem deixar fórmula de terceiros ativa', function () {
+    licitacao(['objeto' => '=HYPERLINK("http://mal.test")', 'valor_estimado' => 1234.5]);
+    licitacao(['uf' => 'AM']);
+
+    $csv = $this->get('/api/v1/contratacoes/exportar?uf[]=SP')->assertOk()->assertDownload('licitacoes.csv')->streamedContent();
+    $linhas = array_filter(explode("\n", $csv));
+    expect($linhas)->toHaveCount(2)
+        ->and($linhas[0])->toStartWith("\xEF\xBB\xBFNota;Objeto")
+        ->and($linhas[1])->toContain("'=HYPERLINK")->toContain('1234,50');
+});

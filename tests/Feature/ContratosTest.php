@@ -4,6 +4,7 @@ use App\Modules\Contratacoes\Application\ResultadoGravacao;
 use App\Modules\Contratacoes\Models\Contratacao;
 use App\Modules\Contratos\Application\GravarContrato;
 use App\Modules\Contratos\Models\Contrato;
+use App\Modules\Empresas\Models\User;
 
 function contratoPncp(array $troca = []): array
 {
@@ -32,4 +33,12 @@ it('descarta contrato sem relação com software e não duplica os guardados', f
     $gravar->executar($site);
     $gravar->executar(['valorGlobal' => 99] + $site);
     expect(Contrato::sole()->valor)->toBe(99.0);
+});
+
+it('exporta contratos em CSV com os filtros da tela', function () {
+    app(GravarContrato::class)->executar(contratoPncp(['objetoContrato' => 'Criação de site institucional']));
+    $this->actingAs(User::factory()->create()->fresh());
+
+    expect($this->get('/api/v1/contratos/exportar')->assertOk()->streamedContent())->toContain('Criação de site institucional')->toContain('LUKSTEL')
+        ->and($this->get('/api/v1/contratos/exportar?q=inexistente')->streamedContent())->not->toContain('LUKSTEL');
 });

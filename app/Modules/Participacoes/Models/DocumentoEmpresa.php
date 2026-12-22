@@ -9,6 +9,8 @@ use Illuminate\Support\Carbon;
 /**
  * @property TipoDocumento $tipo
  * @property ?Carbon $validade
+ * @property ?string $arquivo_caminho
+ * @property ?string $arquivo_nome
  */
 class DocumentoEmpresa extends Model
 {
