@@ -2,8 +2,10 @@
 
 namespace App\Modules\Empresas\Console;
 
+use App\Modules\Alertas\Models\ConfiguracaoNotificacao;
 use App\Modules\Empresas\Models\Empresa;
 use App\Modules\Empresas\Models\User;
+use App\Modules\PerfisDeBusca\Models\PerfilBusca;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -26,6 +28,8 @@ final class CriarAdmin extends Command
 
         DB::transaction(function () use ($dados) {
             $empresa = Empresa::firstOrCreate(['nome' => $this->option('empresa')]);
+            PerfilBusca::daEmpresa($empresa->id);
+            ConfiguracaoNotificacao::daEmpresa($empresa->id);
             (new User)->forceFill([
                 'empresa_id' => $empresa->id,
                 'name' => $this->option('nome'),

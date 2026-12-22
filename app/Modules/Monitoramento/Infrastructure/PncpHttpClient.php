@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Modules\Monitoramento\Infrastructure;
+
+use App\Modules\Monitoramento\Domain\ChaveCompra;
+use App\Modules\Monitoramento\Domain\Consulta;
+use App\Modules\Monitoramento\Domain\FontePncp;
+use App\Modules\Monitoramento\Domain\PaginaPncp;
+use App\Modules\Monitoramento\Domain\PncpIndisponivel;
+use App\Modules\Monitoramento\Domain\PncpRequisicaoInvalida;
+use App\Modules\Monitoramento\Domain\PncpRespostaInvalida;
+use Illuminate\Contracts\Redis\LimiterTimeoutException;
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Redis;
+
+final class PncpHttpClient implements FontePncp
+{
+    private const string PAUSA = 'pncp:pausa-ate';
+
+    private const int ITENS_POR_PAGINA = 500;
+
+    public function consultar(Consulta $consulta): PaginaPncp
+    {
+        $data = $consulta->data->format('Ymd');
+        $corpo = $this->get(config('radar.pncp.consulta_url').$consulta->tipo->caminho(), array_filter([
+            'dataInicial' => $consulta->tipo->value === 'proposta' ? null : $data,
+            'dataFinal' => $data,
+            'codigoModalidadeContratacao' => $consulta->modalidade,
+            'pagina' => $consulta->pagina,
+            'tamanhoPagina' => $consulta->tipo->tamanhoPagina(),
+        ], fn ($v) => $v !== null));
+
+        if ($corpo === null) {
+            return new PaginaPncp([], 0);
+        }
+        if (! is_array($corpo['data'] ?? null) || ! array_is_list($corpo['data']) || ! is_int($corpo['totalPaginas'] ?? null)) {
+            throw new PncpRespostaInvalida('Página do PNCP fora do formato esperado.');
+        }
+
+        return new PaginaPncp($corpo['data'], $corpo['totalPaginas']);
+    }
+
+    public function itens(ChaveCompra $chave): array
+    {
+        $itens = [];
+        for ($pagina = 1; ; $pagina++) {
+            $lote = $this->lista($chave, 'itens', ['pagina' => $pagina, 'tamanhoPagina' => self::ITENS_POR_PAGINA]);
+            $itens = [...$itens, ...$lote];
+            if (count($lote) < self::ITENS_POR_PAGINA) {
+                return $itens;
+            }
+        }
+    }
+
+    public function arquivos(ChaveCompra $chave): array
+    {
+        return $this->lista($chave, 'arquivos', []);
+    }
+
+    /**
+     * @param  array<string, int>  $parametros
+     * @return list<array<string, mixed>>
+     */
+    private function lista(ChaveCompra $chave, string $recurso, array $parametros): array
+    {
+        $url = config('radar.pncp.api_url')."/v1/orgaos/{$chave->cnpj}/compras/{$chave->ano}/{$chave->sequencial}/{$recurso}";
+        $corpo = $this->get($url, $parametros) ?? [];
+        if (! array_is_list($corpo)) {
+            throw new PncpRespostaInvalida("Lista de {$recurso} fora do formato esperado.");
+        }
+
+        return $corpo;
+    }
+
+    /**
+     * @param  array<string, mixed>  $parametros
+     * @return array<mixed>|null null quando o PNCP responde sem conteúdo
+     */
+    private function get(string $url, array $parametros): ?array
+    {
+        $this->aguardarVez();
+
+        try {
+            $resposta = Http::acceptJson()
+                ->withUserAgent('RadarLicitacoes/1.0')
+                ->connectTimeout(10)
+                ->timeout(config('radar.pncp.timeout'))
+                ->get($url, $parametros);
+        } catch (ConnectionException $e) {
+            throw new PncpIndisponivel('Falha de conexão com o PNCP: '.$e->getMessage());
+        }
+
+        $status = $resposta->status();
+        if ($status === 429) {
+            // O PNCP não envia Retry-After; a pausa vale para todos os workers.
+            $pausa = (int) $resposta->header('Retry-After') ?: config('radar.pncp.pausa_429');
+            Cache::put(self::PAUSA, now()->addSeconds($pausa)->timestamp, $pausa);
+            throw new PncpIndisponivel('PNCP limitou as requisições (429).', $pausa);
+        }
+        if ($resposta->serverError()) {
+            throw new PncpIndisponivel("PNCP respondeu {$status}.");
+        }
+        if ($status === 204) {
+            return null;
+        }
+        if ($resposta->failed()) {
+            throw new PncpRequisicaoInvalida("PNCP recusou a requisição ({$status}): ".mb_substr((string) ($resposta->json('message') ?? $resposta->body()), 0, 300));
+        }
+
+        // O PostgreSQL não aceita o caractere nulo em texto nem em jsonb.
+        $corpo = json_decode(str_replace('\u0000', '', $resposta->body()), true);
+        if (! is_array($corpo)) {
+            throw new PncpRespostaInvalida('PNCP devolveu um corpo que não é JSON.');
+        }
+
+        return $corpo;
+    }
+
+    private function aguardarVez(): void
+    {
+        $restante = (int) Cache::get(self::PAUSA, 0) - now()->timestamp;
+        if ($restante > 0) {
+            throw new PncpIndisponivel('Aguardando a pausa pedida pelo PNCP.', $restante);
+        }
+        if (app()->runningUnitTests()) {
+            return;
+        }
+        try {
+            Redis::throttle('pncp')->allow(config('radar.pncp.por_segundo'))->every(1)->block(20)->then(fn () => null);
+        } catch (LimiterTimeoutException) {
+            throw new PncpIndisponivel('Fila de requisições ao PNCP cheia.', 10);
+        }
+    }
+}

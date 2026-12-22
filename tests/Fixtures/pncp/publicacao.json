@@ -1,0 +1,129 @@
+{
+  "data": [
+    {
+      "amparoLegal": {
+        "codigo": 1,
+        "descricao": "pregão: modalidade de licitação obrigatória para aquisição de bens e serviços comuns",
+        "nome": "Lei 14.133/2021, Art. 28, I"
+      },
+      "anoCompra": 2027,
+      "dataAberturaProposta": "2026-12-14T09:00:00",
+      "dataAtualizacao": "2026-12-14T04:00:06",
+      "dataAtualizacaoGlobal": "2026-12-14T04:01:09",
+      "dataEncerramentoProposta": "2027-01-04T09:00:00",
+      "dataInclusao": "2026-12-14T04:00:06",
+      "dataPublicacaoPncp": "2026-12-14T04:00:06",
+      "emendaParlamentar": null,
+      "fontesOrcamentarias": [
+        {
+          "codigo": 4,
+          "nome": "Federal",
+          "descricao": "Recurso orçamentário federal disponível e devidamente vinculado à despesa que será realizada.",
+          "dataInclusao": "2026-12-14T04:00:07"
+        }
+      ],
+      "informacaoComplementar": null,
+      "justificativaPresencial": null,
+      "linkProcessoEletronico": "https://sei.unifesp.br/sei/controlador.php?acao=procedimento_trabalhar&acao_origem=procedimento_controlar&acao_retorno=procedimento_controlar&id_procedimento=3895496&infra_sistema=100000100&infra_unidade_atual=110000102&infra_hash=8a56701ce30c774ccc59a934c6354983292f9f96caba8dfa35f5987ed10ac165",
+      "linkSistemaOrigem": "https://cnetmobile.estaleiro.serpro.gov.br/comprasnet-web/public/compras/acompanhamento-compra?compra=15303105004672027",
+      "modalidadeId": 6,
+      "modalidadeNome": "Pregão - Eletrônico",
+      "modoDisputaId": 1,
+      "modoDisputaNome": "Aberto",
+      "numeroCompra": "467",
+      "numeroControlePNCP": "60453032000174-1-000005/2027",
+      "objetoCompra": "Contratação de serviços continuados de coleta, transporte externo e destinação final ambientalmente adequada de Resíduos Sólidos Urbanos (Classe II-A - Não Perigosos), para o Campus Guarulhos da Universidade Federal de São Paulo - UNIFESP",
+      "orgaoEntidade": {
+        "cnpj": "60453032000174",
+        "esferaId": "F",
+        "poderId": "E",
+        "razaoSocial": "UNIVERSIDADE FEDERAL DE SAO PAULO"
+      },
+      "orgaoSubRogado": null,
+      "processo": "23089.030375/2026-14",
+      "sequencialCompra": 5,
+      "situacaoCompraId": 1,
+      "situacaoCompraNome": "Divulgada no PNCP",
+      "srp": true,
+      "tipoInstrumentoConvocatorioCodigo": 1,
+      "tipoInstrumentoConvocatorioNome": "Edital",
+      "unidadeOrgao": {
+        "codigoIbge": "3550308",
+        "codigoUnidade": "153031",
+        "municipioNome": "São Paulo",
+        "nomeUnidade": "MEC-UNIVERSIDADE FEDERAL DE SAO PAULO/SP",
+        "ufNome": "São Paulo",
+        "ufSigla": "SP"
+      },
+      "unidadeSubRogada": null,
+      "usuarioNome": "Compras.gov.br",
+      "valorTotalEstimado": 13915.2,
+      "valorTotalHomologado": null
+    },
+    {
+      "amparoLegal": {
+        "codigo": 1,
+        "descricao": "pregão: modalidade de licitação obrigatória para aquisição de bens e serviços comuns",
+        "nome": "Lei 14.133/2021, Art. 28, I"
+      },
+      "anoCompra": 2026,
+      "dataAberturaProposta": "2026-12-14T08:00:00",
+      "dataAtualizacao": "2026-12-14T04:00:07",
+      "dataAtualizacaoGlobal": "2026-12-14T04:01:10",
+      "dataEncerramentoProposta": "2026-12-30T13:00:00",
+      "dataInclusao": "2026-12-14T04:00:07",
+      "dataPublicacaoPncp": "2026-12-14T04:00:07",
+      "emendaParlamentar": null,
+      "fontesOrcamentarias": [
+        {
+          "codigo": 4,
+          "nome": "Federal",
+          "descricao": "Recurso orçamentário federal disponível e devidamente vinculado à despesa que será realizada.",
+          "dataInclusao": "2026-12-14T04:00:07"
+        }
+      ],
+      "informacaoComplementar": null,
+      "justificativaPresencial": null,
+      "linkProcessoEletronico": "https://sei.tre-sp.jus.br/sei/controlador.php?acao=procedimento_trabalhar&id_procedimento=8101794",
+      "linkSistemaOrigem": "https://cnetmobile.estaleiro.serpro.gov.br/comprasnet-web/public/compras/acompanhamento-compra?compra=07001805002202026",
+      "modalidadeId": 6,
+      "modalidadeNome": "Pregão - Eletrônico",
+      "modoDisputaId": 1,
+      "modoDisputaNome": "Aberto",
+      "numeroCompra": "220",
+      "numeroControlePNCP": "06302492000156-1-000080/2026",
+      "objetoCompra": "Contratação de serviços de copeiragem, garçonaria e respectiva supervisão a serem executados com regime de dedicação exclusiva de mão de obra.",
+      "orgaoEntidade": {
+        "cnpj": "06302492000156",
+        "esferaId": "F",
+        "poderId": "J",
+        "razaoSocial": "TRIBUNAL REGIONAL ELEITORAL DE SAO PAULO"
+      },
+      "orgaoSubRogado": null,
+      "processo": "0028064-39.2026.6.26.8000",
+      "sequencialCompra": 80,
+      "situacaoCompraId": 1,
+      "situacaoCompraNome": "Divulgada no PNCP",
+      "srp": false,
+      "tipoInstrumentoConvocatorioCodigo": 1,
+      "tipoInstrumentoConvocatorioNome": "Edital",
+      "unidadeOrgao": {
+        "codigoIbge": "3550308",
+        "codigoUnidade": "070018",
+        "municipioNome": "São Paulo",
+        "nomeUnidade": "ESP-TRIBUNAL REGIONAL ELEITORAL DE SAO PAULO",
+        "ufNome": "São Paulo",
+        "ufSigla": "SP"
+      },
+      "unidadeSubRogada": null,
+      "usuarioNome": "Compras.gov.br",
+      "valorTotalEstimado": 620823.12,
+      "valorTotalHomologado": null
+    }
+  ],
+  "empty": false,
+  "numeroPagina": 1,
+  "paginasRestantes": 0,
+  "totalPaginas": 1,
+  "totalRegistros": 2
+}

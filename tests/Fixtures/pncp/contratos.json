@@ -1,0 +1,131 @@
+{
+  "data": [
+    {
+      "anoContrato": 2026,
+      "categoriaProcesso": {
+        "id": 8,
+        "nome": "Serviços"
+      },
+      "codigoPaisFornecedor": null,
+      "dataAssinatura": "2026-12-17",
+      "dataAtualizacao": "2026-12-18T00:00:13",
+      "dataAtualizacaoGlobal": "2026-12-18T00:00:13",
+      "dataPublicacaoPncp": "2026-12-18T00:00:12",
+      "dataVigenciaFim": "2027-12-16",
+      "dataVigenciaInicio": "2026-12-17",
+      "emendaParlamentar": null,
+      "frutoAdesao": false,
+      "identificadorCipi": null,
+      "informacaoComplementar": null,
+      "niFornecedor": "14697006000174",
+      "niFornecedorSubContratado": null,
+      "nomeFornecedorSubContratado": null,
+      "nomeRazaoSocialFornecedor": "LUKSTEL AUTOMACAO LTDA",
+      "numeroContratoEmpenho": "33/2026",
+      "numeroControlePNCP": "83551549000100-2-000180/2026",
+      "numeroControlePncpAta": null,
+      "numeroControlePncpCompra": "83551549000100-1-000102/2026",
+      "numeroParcelas": 1,
+      "numeroRetificacao": 0,
+      "objetoContrato": "CONTRATAÇÃO DE EMPRESA ESPECIALIZADA PARA PRESTAÇÃO DE SERVIÇOS DE INSTALAÇÃO E CONFIGURAÇÃO DE SISTEMA DE COMUNICAÇÃO DE DADOS PONTO A PONTO, COM FORNECIMENTO DE MATERIAIS E EQUIPAMENTOS, COMPREENDENDO 2 (DUAS) UNIDADES DE RÁDIO DIGITAL PONTO A PONTO COM ANTENA INTEGRADA, 2 (DUAS) UNIDADES DE ROTEADOR GERENCIÁVEL, SUPORTES DE FIXAÇÃO, CABEAMENTO E DEMAIS MATERIAIS ACESSÓRIOS NECESSÁRIOS À COMPLETA EXECUÇÃO DOS SERVIÇOS EM DOIS LOCAIS, VISANDO À IMPLANTAÇÃO DE CAMINHO REDUNDANTE DE TRANSMISSÃO DE DADOS ENTRE A SEDE DA CÂMARA DE VEREADORES DE BALNEÁRIO CAMBORIÚ E A ESTAÇÃO TRANSMISSORA DA TV CÂMARA E DA RÁDIO CÂMARA.",
+      "orgaoEntidade": {
+        "cnpj": "83551549000100",
+        "esferaId": "M",
+        "poderId": "L",
+        "razaoSocial": "BALNEARIO CAMBORIU CAMARA DE VEREADORES"
+      },
+      "orgaoSubRogado": null,
+      "processo": "DL67/2026",
+      "receita": false,
+      "sequencialContrato": 180,
+      "temRemanejamento": false,
+      "tipoContrato": {
+        "id": 1,
+        "nome": "Contrato (termo inicial)"
+      },
+      "tipoPessoa": "PJ",
+      "tipoPessoaSubContratada": null,
+      "unidadeOrgao": {
+        "codigoIbge": "4202008",
+        "codigoUnidade": "16",
+        "municipioNome": "Balneário Camboriú",
+        "nomeUnidade": "Câmara de Vereadores de Balneário Camboriú",
+        "ufNome": "Santa Catarina",
+        "ufSigla": "SC"
+      },
+      "unidadeSubRogada": null,
+      "urlCipi": null,
+      "usuarioNome": "Pública Tecnologia Ltda.",
+      "valorAcumulado": null,
+      "valorGlobal": 11890,
+      "valorInicial": 11890,
+      "valorParcela": 11890
+    },
+    {
+      "anoContrato": 2026,
+      "categoriaProcesso": {
+        "id": 2,
+        "nome": "Compras"
+      },
+      "codigoPaisFornecedor": null,
+      "dataAssinatura": "2026-12-17",
+      "dataAtualizacao": "2026-12-18T00:00:21",
+      "dataAtualizacaoGlobal": "2026-12-18T00:00:21",
+      "dataPublicacaoPncp": "2026-12-18T00:00:21",
+      "dataVigenciaFim": "2026-12-22",
+      "dataVigenciaInicio": "2026-12-17",
+      "emendaParlamentar": null,
+      "frutoAdesao": false,
+      "identificadorCipi": null,
+      "informacaoComplementar": null,
+      "niFornecedor": "22106571000148",
+      "niFornecedorSubContratado": null,
+      "nomeFornecedorSubContratado": null,
+      "nomeRazaoSocialFornecedor": "CELEBRAR COBRANÇA E CONSULTORIA LTDA",
+      "numeroContratoEmpenho": "385",
+      "numeroControlePNCP": "83551549000100-2-000181/2026",
+      "numeroControlePncpAta": "83551549000100-1-000068/2026-000001",
+      "numeroControlePncpCompra": "83551549000100-1-000068/2026",
+      "numeroParcelas": 1,
+      "numeroRetificacao": 0,
+      "objetoContrato": "SELEÇÃO DE PROPOSTA VISANDO O REGISTRO DE PREÇO PARA EVENTUAL CONTRATAÇÃO DE EMPRESA ESPECIALIZADA NA EMISSÃO DE CERTIFICADOS DIGITAIS PADRÃO ICP-BRASIL, SOB DEMANDA, PARA ATENDER ÀS NECESSIDADES DA CÂMARA DE VEREADORES DE BALNEÁRIO CAMBORIÚ.",
+      "orgaoEntidade": {
+        "cnpj": "83551549000100",
+        "esferaId": "M",
+        "poderId": "L",
+        "razaoSocial": "BALNEARIO CAMBORIU CAMARA DE VEREADORES"
+      },
+      "orgaoSubRogado": null,
+      "processo": "11/2026",
+      "receita": false,
+      "sequencialContrato": 181,
+      "temRemanejamento": false,
+      "tipoContrato": {
+        "id": 8,
+        "nome": "Outros"
+      },
+      "tipoPessoa": "PJ",
+      "tipoPessoaSubContratada": null,
+      "unidadeOrgao": {
+        "codigoIbge": "4202008",
+        "codigoUnidade": "16",
+        "municipioNome": "Balneário Camboriú",
+        "nomeUnidade": "Câmara de Vereadores de Balneário Camboriú",
+        "ufNome": "Santa Catarina",
+        "ufSigla": "SC"
+      },
+      "unidadeSubRogada": null,
+      "urlCipi": null,
+      "usuarioNome": "Pública Tecnologia Ltda.",
+      "valorAcumulado": null,
+      "valorGlobal": 205.8,
+      "valorInicial": 205.8,
+      "valorParcela": 205.8
+    }
+  ],
+  "empty": false,
+  "numeroPagina": 1,
+  "paginasRestantes": 0,
+  "totalPaginas": 1,
+  "totalRegistros": 2
+}

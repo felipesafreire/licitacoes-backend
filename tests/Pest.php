@@ -1,10 +1,14 @@
 <?php
 
+use Database\Seeders\RegraClassificacaoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->beforeEach(fn () => Http::preventStrayRequests())
+    ->beforeEach(function () {
+        Http::preventStrayRequests();
+        $this->seed(RegraClassificacaoSeeder::class);
+    })
     ->in('Feature');
