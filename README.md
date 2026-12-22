@@ -21,7 +21,7 @@ docker compose exec api php artisan radar:carga-inicial
 
 Abra http://localhost:8080. E-mails enviados aparecem em http://localhost:8025. Para usar outra porta, mude `APP_PORT`, `APP_URL` e `SANCTUM_STATEFUL_DOMAINS` juntos.
 
-A carga inicial começa em `RADAR_DATA_INICIAL` (01/12/2026). O PNCP aceita cerca de uma consulta a cada 2 segundos, então um mês leva perto de uma hora. Ela roda em segundo plano e continua de onde parou.
+A carga inicial começa em `RADAR_DATA_INICIAL` (01/12/2026). O PNCP aceita cerca de uma consulta a cada 2 segundos, então um mês leva cerca de duas horas. Ela roda em segundo plano e continua de onde parou.
 
 ## Verificar
 

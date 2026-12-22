@@ -1,5 +1,5 @@
 FROM php:8.4-fpm-alpine AS base
-RUN apk add --no-cache icu-libs libpq libzip fcgi \
+RUN apk add --no-cache icu-libs icu-data-full libpq libzip fcgi \
  && apk add --no-cache --virtual .build $PHPIZE_DEPS icu-dev postgresql-dev libzip-dev linux-headers \
  && docker-php-ext-install -j4 pdo_pgsql intl zip pcntl opcache bcmath \
  && pecl install redis && docker-php-ext-enable redis \

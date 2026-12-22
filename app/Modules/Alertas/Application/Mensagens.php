@@ -44,6 +44,7 @@ final class Mensagens
             ->join('avaliacoes', 'avaliacoes.contratacao_id', 'contratacoes.id')
             ->join('perfis_busca', 'perfis_busca.id', 'avaliacoes.perfil_busca_id')
             ->where('perfis_busca.empresa_id', $empresaId)
+            ->where('contratacoes.candidata', true)
             ->where('avaliacoes.compativel', true)
             ->orderByDesc('avaliacoes.score')->orderBy('contratacoes.data_encerramento')
             ->select('contratacoes.*', 'avaliacoes.score');

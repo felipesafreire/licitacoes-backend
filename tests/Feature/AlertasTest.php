@@ -109,3 +109,16 @@ it('desiste do alerta se a licitação encerrou enquanto esperava na fila', func
     Http::assertNothingSent();
     expect(AlertaEnviado::count())->toBe(0);
 });
+
+it('não inclui licitação que a triagem reprovou depois da nota, e formata valores em português', function () {
+    $boa = Contratacao::factory()->create(['objeto' => 'Portal da Câmara', 'valor_estimado' => 434800]);
+    $reprovada = Contratacao::factory()->create(['objeto' => 'Peças de trator']);
+    foreach ([$boa, $reprovada] as $c) {
+        app(AvaliarContratacao::class)->executar($c, alertar: false);
+    }
+    $reprovada->update(['candidata' => false]);
+
+    $texto = app(Mensagens::class)->resumo($this->empresa->id)->texto();
+
+    expect($texto)->toContain('Portal da Câmara', '434.800,00')->not->toContain('Peças de trator');
+});

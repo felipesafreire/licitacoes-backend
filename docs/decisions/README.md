@@ -10,5 +10,5 @@
 | 6 | Dados a partir de 01/12/2026 | Pedido do responsável | O histórico de preços cresce com o tempo |
 | 7 | Porte da empresa só informativo | Pedido do responsável: qualquer tipo de empresa | Não há filtro por ME/EPP |
 | 8 | Busca no Brasil todo, com prioridade para a região de Paraguaçu Paulista, Marília e Assis (60 km) | O briefing pede prioridade regional; limitar à região deixaria quase nada para mostrar | Editável em Ajustes |
-| 9 | Uma chamada ao PNCP por vez, com 2 s de pausa | Medido em 21/12/2026: com 1 s houve erro 429; com 2 s, não | A carga de um mês leva perto de uma hora |
+| 9 | Uma chamada ao PNCP por vez, com 2 s de pausa | Medido em 21/12/2026: com 1 s houve erro 429; com 2 s, não | A carga de um mês leva cerca de duas horas |
 | 10 | Deploy por SSH e Compose, desligado por padrão | Não há servidor nem autorização ainda | Uma única máquina; atualizar causa alguns segundos fora do ar |
