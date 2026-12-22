@@ -9,15 +9,18 @@ use App\Modules\Monitoramento\Domain\PaginaPncp;
 use App\Modules\Monitoramento\Domain\PncpIndisponivel;
 use App\Modules\Monitoramento\Domain\PncpRequisicaoInvalida;
 use App\Modules\Monitoramento\Domain\PncpRespostaInvalida;
-use Illuminate\Contracts\Redis\LimiterTimeoutException;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Sleep;
 
 final class PncpHttpClient implements FontePncp
 {
     private const string PAUSA = 'pncp:pausa-ate';
+
+    private const string ULTIMA = 'pncp:ultima-requisicao';
 
     private const int ITENS_POR_PAGINA = 500;
 
@@ -80,17 +83,7 @@ final class PncpHttpClient implements FontePncp
      */
     private function get(string $url, array $parametros): ?array
     {
-        $this->aguardarVez();
-
-        try {
-            $resposta = Http::acceptJson()
-                ->withUserAgent('RadarLicitacoes/1.0')
-                ->connectTimeout(10)
-                ->timeout(config('radar.pncp.timeout'))
-                ->get($url, $parametros);
-        } catch (ConnectionException $e) {
-            throw new PncpIndisponivel('Falha de conexão com o PNCP: '.$e->getMessage());
-        }
+        $resposta = $this->requisitar($url, $parametros);
 
         $status = $resposta->status();
         if ($status === 429) {
@@ -118,19 +111,42 @@ final class PncpHttpClient implements FontePncp
         return $corpo;
     }
 
-    private function aguardarVez(): void
+    /**
+     * Uma requisição por vez em todos os workers, com intervalo contado a partir do fim da anterior.
+     * Limitar por janela de tempo deixa passar duas chamadas coladas na virada, e o PNCP responde 429.
+     *
+     * @param  array<string, mixed>  $parametros
+     */
+    private function requisitar(string $url, array $parametros): Response
     {
-        $restante = (int) Cache::get(self::PAUSA, 0) - now()->timestamp;
-        if ($restante > 0) {
-            throw new PncpIndisponivel('Aguardando a pausa pedida pelo PNCP.', $restante);
-        }
-        if (app()->runningUnitTests()) {
-            return;
-        }
+        $timeout = config('radar.pncp.timeout');
+        $trava = Cache::lock('pncp:requisicao', $timeout + 20);
         try {
-            Redis::throttle('pncp')->allow(1)->every(config('radar.pncp.intervalo_segundos'))->block(20)->then(fn () => null);
-        } catch (LimiterTimeoutException) {
+            $trava->block(20);
+        } catch (LockTimeoutException) {
             throw new PncpIndisponivel('Fila de requisições ao PNCP cheia.', 10);
+        }
+
+        try {
+            $restante = (int) Cache::get(self::PAUSA, 0) - now()->timestamp;
+            if ($restante > 0) {
+                throw new PncpIndisponivel('Aguardando a pausa pedida pelo PNCP.', $restante);
+            }
+            $falta = (float) Cache::get(self::ULTIMA, 0) + config('radar.pncp.intervalo_segundos') - microtime(true);
+            if ($falta > 0) {
+                Sleep::for((int) ceil($falta * 1000))->milliseconds();
+            }
+
+            return Http::acceptJson()
+                ->withUserAgent('RadarLicitacoes/1.0')
+                ->connectTimeout(10)
+                ->timeout($timeout)
+                ->get($url, $parametros);
+        } catch (ConnectionException $e) {
+            throw new PncpIndisponivel('Falha de conexão com o PNCP: '.$e->getMessage());
+        } finally {
+            Cache::put(self::ULTIMA, microtime(true), 60);
+            $trava->release();
         }
     }
 }

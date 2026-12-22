@@ -10,6 +10,7 @@ use App\Modules\Monitoramento\Domain\TipoSincronizacao;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 
 function consultaPublicacao(int $pagina = 1): Consulta
 {
@@ -58,7 +59,7 @@ it('depois de um 429 não chama a API até a pausa terminar', function () {
     rescue(fn () => app(FontePncp::class)->consultar(consultaPublicacao()), report: false);
     Http::assertSentCount(1);
 
-    $this->travel(61)->seconds();
+    $this->travel(31)->seconds();
     rescue(fn () => app(FontePncp::class)->consultar(consultaPublicacao()), report: false);
     Http::assertSentCount(2);
 });
@@ -84,4 +85,14 @@ it('busca itens em todas as páginas e arquivos', function () {
 
     expect(app(FontePncp::class)->itens($chave))->toHaveCount(501)
         ->and(app(FontePncp::class)->arquivos($chave)[0]['tipoDocumentoNome'])->toBe('Edital');
+});
+
+it('espera o intervalo entre duas requisições', function () {
+    Http::fake(['*' => Http::response(status: 204)]);
+
+    app(FontePncp::class)->consultar(consultaPublicacao(1));
+    Sleep::assertNeverSlept();
+    app(FontePncp::class)->consultar(consultaPublicacao(2));
+
+    Sleep::assertSlept(fn ($d) => $d->totalMilliseconds > 1500 && $d->totalMilliseconds <= 2000);
 });

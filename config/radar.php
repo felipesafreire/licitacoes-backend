@@ -7,7 +7,7 @@ return [
         'api_url' => env('PNCP_API_URL', 'https://pncp.gov.br/api/pncp'),
         'intervalo_segundos' => (int) env('PNCP_INTERVALO_SEGUNDOS', 2),
         'timeout' => (int) env('PNCP_TIMEOUT', 45),
-        'pausa_429' => 60,
+        'pausa_429' => 30,
         // Tabela de domínio do PNCP, sem leilões (1 e 13).
         'modalidades' => [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     ],
