@@ -7,7 +7,8 @@ use App\Support\Texto;
 /**
  * Triagem barata por palavras-chave. Grupos de regra:
  * ruido (frase removida antes da análise), software (indica software, sem dizer a categoria),
- * desenvolvimento, site, saas, revenda, exclusao e contexto (termo amplo, só conta se houver sinal de software).
+ * desenvolvimento, site, revenda, exclusao, e dois que só contam se houver sinal de software: saas
+ * ("cessão de uso" também vale para imóvel) e contexto (termo amplo).
  */
 final class FiltroDeterministico
 {
@@ -48,11 +49,11 @@ final class FiltroDeterministico
             }
         }
 
-        $software = $pontos['software'] + $pontos['desenvolvimento'] + $pontos['site'] + $pontos['saas'];
+        $software = $pontos['software'] + $pontos['desenvolvimento'] + $pontos['site'];
         if ($software > 0) {
-            $software += $pontos['contexto'];
+            $software += $pontos['saas'] + $pontos['contexto'];
         } else {
-            unset($termos['contexto']);
+            unset($termos['saas'], $termos['contexto']);
         }
 
         $producao = max($pontos['desenvolvimento'], $pontos['site']);

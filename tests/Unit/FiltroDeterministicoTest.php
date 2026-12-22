@@ -15,6 +15,8 @@ it('reconhece as categorias', function (string $objeto, Categoria $categoria, bo
     ['Desenvolvimento de aplicativo para Android e iOS', Categoria::SobMedida, true],
     ['Criação e hospedagem de site institucional da Câmara Municipal', Categoria::Site, true],
     ['Locação de software de gestão pública, com licenciamento de uso', Categoria::Saas, true],
+    ['Cessão de direito de uso de software de gestão pública para a Prefeitura', Categoria::Saas, true],
+    ['Locação de Sistema On-Line de Gerenciamento de Consultas e Exames', Categoria::Saas, true],
     ['Aquisição de licenças Microsoft Office 365', Categoria::Revenda, false],
     ['Aquisição de computadores e impressoras', Categoria::Outros, false],
 ]);
@@ -29,6 +31,13 @@ it('ignora termos amplos fora do contexto de software', function (string $objeto
     'Implantação de pavimentação asfáltica',
     'Desenvolvimento de atividades esportivas',
     'O edital está disponível no site da prefeitura',
+    // Casos reais do PNCP em dezembro de 2026.
+    'Contratação de empresa visando cessão de uso de espaço físico, onerosa, para exploração de lanchonete e restaurante',
+    'Cessão de uso, a título oneroso, de parcela de imóvel, destinada à exploração de atividade de barbearia',
+    'Credenciamento para serviços de divulgação em carro de som e locação de sistemas de som de pequeno, médio e grande porte',
+    'Aquisição de uma estação de trabalho para pesquisa e ensino em Inteligência Artificial',
+    'Credenciamento de pessoa jurídicas do ramo de website, emissoras de rádio com frequência modulada (FM) e mídias digitais',
+    'Contratação de serviços de publicidade em jornais de circulação regional e no sítio eletrônico',
 ]);
 
 it('dá o mesmo resultado com caixa alta, sem acento e com quebras de linha', function () {
