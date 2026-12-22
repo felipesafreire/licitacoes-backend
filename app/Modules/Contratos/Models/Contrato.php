@@ -5,7 +5,12 @@ namespace App\Modules\Contratos\Models;
 use App\Modules\Contratacoes\Models\Orgao;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property ?Carbon $data_assinatura
+ * @property ?Carbon $vigencia_fim
+ */
 class Contrato extends Model
 {
     protected $guarded = [];

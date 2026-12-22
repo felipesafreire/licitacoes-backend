@@ -19,7 +19,7 @@ final class Retomar extends Command
             ->get();
         foreach ($logs as $log) {
             $log->update(['status' => SyncLog::PENDENTE, 'terminado_em' => null]);
-            SincronizarPagina::dispatch($log->id, $log->proxima_pagina)->onQueue('sync');
+            SincronizarPagina::dispatch($log->id, $log->proxima_pagina)->onQueue($log->data_ref->lt(today()->subDays(2)) ? 'carga' : 'sync');
         }
         $this->info("{$logs->count()} varreduras retomadas.");
 

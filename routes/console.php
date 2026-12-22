@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\PerfisDeBusca\Application\RecalcularScores;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Schedule;
 
 Schedule::command('radar:sincronizar publicacao')->twiceDaily(6, 12)->onOneServer();
@@ -11,3 +12,4 @@ Schedule::command('radar:retomar')->hourlyAt(45)->onOneServer();
 Schedule::command('radar:classificar-pendentes')->everyThirtyMinutes()->onOneServer();
 Schedule::job(new RecalcularScores)->dailyAt('05:30')->onOneServer();
 Schedule::command('radar:resumo-diario')->dailyAt('07:30')->onOneServer();
+Schedule::call(fn () => Cache::put('pulso:agendador', true, 180))->everyMinute();

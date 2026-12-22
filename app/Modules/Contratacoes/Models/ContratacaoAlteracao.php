@@ -3,7 +3,9 @@
 namespace App\Modules\Contratacoes\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 
+/** @property Carbon $detectada_em */
 class ContratacaoAlteracao extends Model
 {
     protected $table = 'contratacao_alteracoes';

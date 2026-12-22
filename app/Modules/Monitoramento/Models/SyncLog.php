@@ -9,6 +9,8 @@ use Illuminate\Support\Carbon;
 /**
  * @property TipoSincronizacao $tipo
  * @property Carbon $data_ref
+ * @property ?Carbon $iniciado_em
+ * @property ?Carbon $terminado_em
  */
 class SyncLog extends Model
 {

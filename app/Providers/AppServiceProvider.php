@@ -5,12 +5,22 @@ namespace App\Providers;
 use App\Modules\Classificacoes\Application\Triagem;
 use App\Modules\Classificacoes\Domain\ClassificadorIA;
 use App\Modules\Classificacoes\Infrastructure\AnthropicClassificador;
+use App\Modules\Empresas\Http\AnotacaoPolicy;
+use App\Modules\Empresas\Http\AtestadoPolicy;
+use App\Modules\Empresas\Models\Anotacao;
+use App\Modules\Empresas\Models\Atestado;
+use App\Modules\Empresas\Models\User;
 use App\Modules\Monitoramento\Domain\FontePncp;
 use App\Modules\Monitoramento\Infrastructure\PncpHttpClient;
 use App\Modules\PerfisDeBusca\Application\AvaliarContratacao;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Queue\Events\JobProcessing;
+use Illuminate\Queue\Events\Looping;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -32,6 +42,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::shouldBeStrict(! $this->app->isProduction());
+
+        Gate::define('administrar', fn (User $user) => $user->admin);
+        Gate::policy(Anotacao::class, AnotacaoPolicy::class);
+        Gate::policy(Atestado::class, AtestadoPolicy::class);
+
+        // O painel mostra se o worker está vivo.
+        Event::listen(Looping::class, fn () => Cache::put('pulso:worker', true, 180));
+        Event::listen(JobProcessing::class, fn () => Cache::put('pulso:worker', true, 180));
 
         RateLimiter::for('api', fn (Request $r) => Limit::perMinute(240)->by($r->user()?->id ?: $r->ip()));
         RateLimiter::for('login', fn (Request $r) => [
